@@ -9,7 +9,7 @@ import KyvoraHeroComposition from "@/components/hero/KyvoraHeroComposition";
 import OrganicHeroCanvas from "@/components/hero/OrganicHeroCanvas";
 
 export default function Hero() {
-  const { t } = useLanguage();
+  const { t, href } = useLanguage();
 
   const specs = [
     {
@@ -98,7 +98,7 @@ export default function Hero() {
               className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto"
             >
               <Link
-                href="#contacto"
+                href={href("contact")}
                 className="relative px-7 py-4 bg-[#1677FF] hover:bg-[#2B85FF] text-white font-semibold text-sm uppercase tracking-wider rounded-xl transition-all duration-300 shadow-[0_0_24px_rgba(22,119,255,0.3)] hover:shadow-[0_0_36px_rgba(43,133,255,0.55)] hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
               >
                 <span>{t.hero.ctaPrimary}</span>
@@ -106,7 +106,7 @@ export default function Hero() {
               </Link>
 
               <Link
-                href="#laboratorio"
+                href={href("lab")}
                 className="px-7 py-4 bg-[#0D121D]/80 hover:bg-[#141B2B] text-white font-mono text-sm uppercase tracking-wider rounded-xl transition-all duration-300 border border-[#252D3A] hover:border-[#5CA8FF]/60 hover:-translate-y-0.5 active:translate-y-0 backdrop-blur-sm flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
               >
                 {t.hero.ctaSecondary}

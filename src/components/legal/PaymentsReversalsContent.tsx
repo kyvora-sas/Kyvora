@@ -6,7 +6,7 @@ import { legalConfig } from "@/config/legal";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function PaymentsReversalsContent() {
-  const { language } = useLanguage();
+  const { language, lp } = useLanguage();
   const isEn = language === "en";
 
   if (isEn) {
@@ -105,7 +105,7 @@ export default function PaymentsReversalsContent() {
               Where withdrawal is exercised timely and validly prior to service commencement, KYVORA will reimburse 100% of monies paid, free of deductions or penalties, within a term not exceeding <strong>thirty (30) calendar days</strong> from notice.
             </p>
             <p className="text-xs text-foreground-muted">
-              Withdrawal notices must be sent in writing to <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> or through our <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">PQRS Channel</Link>, attaching banking details for direct wire transfer.
+              Withdrawal notices must be sent in writing to <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> or through our <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">PQRS Channel</Link>, attaching banking details for direct wire transfer.
             </p>
           </div>
         </section>
@@ -134,7 +134,7 @@ export default function PaymentsReversalsContent() {
                 <strong>Notice to Payment Instrument Issuer:</strong> Within the same 5 business days, the consumer must notify their issuing bank, providing proof of the claim filed with KYVORA.
               </li>
               <li>
-                <strong>Claim Contents:</strong> Reversal requests must be sent to <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> or via the <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">PQRS Channel</Link> and include:
+                <strong>Claim Contents:</strong> Reversal requests must be sent to <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> or via the <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">PQRS Channel</Link> and include:
                 <ul className="list-disc pl-6 mt-1 space-y-1">
                   <li>Express statement of facts and precise invocation of statutory reversal grounds.</li>
                   <li>Monetary amount for which reversal is requested.</li>
@@ -166,7 +166,7 @@ export default function PaymentsReversalsContent() {
           <h2 className="text-2xl font-bold text-white tracking-tight">6. Official Channel for Refund and Reversal Requests</h2>
           <p className="text-sm text-foreground-muted leading-relaxed">
             All payment inquiries, refund claims, retracto notices, and reversal filings must be lodged through the{" "}
-            <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline font-medium">
+            <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline font-medium">
               Official PQRS Channel
             </Link>{" "}
             or directly via{" "}
@@ -275,7 +275,7 @@ export default function PaymentsReversalsContent() {
             Cuando el consumidor ejerza el derecho de retracto de forma oportuna y procedente antes de que se haya iniciado la prestación del servicio acordado, KYVORA reintegrará la totalidad del dinero pagado por el consumidor, sin deducciones por descuentos ni penalizaciones de ninguna índole, en un término que no excederá de <strong>treinta (30) días calendario</strong> contados a partir del momento en que ejerció el derecho.
           </p>
           <p className="text-xs text-foreground-muted">
-            La solicitud de retracto debe remitirse por escrito al correo <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> o mediante el <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">Canal PQRS</Link>, indicando los datos del contrato y adjuntando la certificación bancaria para el reintegro.
+            La solicitud de retracto debe remitirse por escrito al correo <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> o mediante el <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">Canal PQRS</Link>, indicando los datos del contrato y adjuntando la certificación bancaria para el reintegro.
           </p>
         </div>
       </section>
@@ -304,7 +304,7 @@ export default function PaymentsReversalsContent() {
               <strong>Notificación al emisor del instrumento de pago:</strong> Dentro del mismo plazo de cinco (5) días hábiles, el consumidor deberá notificar al emisor del instrumento de pago electrónico (banco o entidad financiera de su tarjeta o cuenta), anexando constancia de la queja radicada ante KYVORA.
             </li>
             <li>
-              <strong>Contenido de la solicitud:</strong> La queja ante KYVORA deberá remitirse a <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> o mediante el <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">Canal PQRS</Link> e incluir:
+              <strong>Contenido de la solicitud:</strong> La queja ante KYVORA deberá remitirse a <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> o mediante el <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">Canal PQRS</Link> e incluir:
               <ul className="list-disc pl-6 mt-1 space-y-1">
                 <li>Manifestación expresa de las razones que fundamentan la solicitud de reversión del pago e indicación precisa de la causal legal invocada.</li>
                 <li>Valor por el cual se solicita la reversión.</li>
@@ -336,7 +336,7 @@ export default function PaymentsReversalsContent() {
         <h2 className="text-2xl font-bold text-white tracking-tight">6. Canal Oficial para Solicitudes de Devolución</h2>
         <p className="text-sm text-foreground-muted leading-relaxed">
           Cualquier trámite relativo a pagos, devoluciones, retractos o reversiones se canaliza de forma formal a través del{" "}
-          <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline font-medium">
+          <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline font-medium">
             Canal Oficial de PQRS
           </Link>{" "}
           o escribiendo directamente a{" "}

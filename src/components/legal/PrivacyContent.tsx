@@ -6,7 +6,7 @@ import { legalConfig } from "@/config/legal";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function PrivacyContent() {
-  const { language } = useLanguage();
+  const { language, lp } = useLanguage();
   const isEn = language === "en";
 
   if (isEn) {
@@ -87,7 +87,7 @@ export default function PrivacyContent() {
             </li>
             <li>
               <strong>Digital PQRS Portal:</strong> Interactive submission form at the{" "}
-              <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">
+              <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">
                 PQRS Channel
               </Link>.
             </li>
@@ -102,7 +102,7 @@ export default function PrivacyContent() {
           <h2 className="text-2xl font-bold text-white tracking-tight">5. Consultation of Comprehensive Policy</h2>
           <p className="text-sm text-foreground-muted leading-relaxed">
             For exhaustive details on retention periods, technical security measures, definitions, and third-party processors, please consult our full{" "}
-            <Link href="/legal/datos-personales" className="text-[var(--color-accent-cyan)] underline font-medium">
+            <Link href={lp("/legal/datos-personales")} className="text-[var(--color-accent-cyan)] underline font-medium">
               Personal Data Processing Policy
             </Link>.
           </p>
@@ -189,7 +189,7 @@ export default function PrivacyContent() {
           </li>
           <li>
             <strong>Módulo digital de radicación:</strong> Formulario interactivo en el{" "}
-            <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">
+            <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">
               Canal de PQRS
             </Link>{" "}
             de KYVORA.
@@ -205,7 +205,7 @@ export default function PrivacyContent() {
         <h2 className="text-2xl font-bold text-white tracking-tight">5. Consulta de la Política Integral</h2>
         <p className="text-sm text-foreground-muted leading-relaxed">
           Para conocer en detalle los procedimientos, definiciones, medidas técnicas de seguridad, terceros encargados y periodos de retención de la información, le invitamos a consultar el texto completo de nuestra{" "}
-          <Link href="/legal/datos-personales" className="text-[var(--color-accent-cyan)] underline font-medium">
+          <Link href={lp("/legal/datos-personales")} className="text-[var(--color-accent-cyan)] underline font-medium">
             Política de Tratamiento de Datos Personales
           </Link>.
         </p>

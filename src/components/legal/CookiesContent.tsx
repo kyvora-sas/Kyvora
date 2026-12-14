@@ -6,7 +6,7 @@ import { legalConfig } from "@/config/legal";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function CookiesContent() {
-  const { language } = useLanguage();
+  const { language, lp } = useLanguage();
   const isEn = language === "en";
 
   if (isEn) {
@@ -113,7 +113,7 @@ export default function CookiesContent() {
               {legalConfig.owner.legalEmail}
             </a>{" "}
             or review our full{" "}
-            <Link href="/legal/datos-personales" className="text-[var(--color-accent-cyan)] underline font-medium">
+            <Link href={lp("/legal/datos-personales")} className="text-[var(--color-accent-cyan)] underline font-medium">
               Personal Data Processing Policy
             </Link>.
           </p>
@@ -226,7 +226,7 @@ export default function CookiesContent() {
             {legalConfig.owner.legalEmail}
           </a>{" "}
           o consultar nuestra{" "}
-          <Link href="/legal/datos-personales" className="text-[var(--color-accent-cyan)] underline font-medium">
+          <Link href={lp("/legal/datos-personales")} className="text-[var(--color-accent-cyan)] underline font-medium">
             Política de Tratamiento de Datos Personales
           </Link>.
         </p>

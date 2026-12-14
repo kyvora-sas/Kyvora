@@ -2562,7 +2562,7 @@ function testFase456VisualMotionSeoSecurityIntegrity() {
     "terminos",
   ];
   const allLegalServerCanonical = legalSlugs.every((slug) => {
-    const fileSrc = fs.readFileSync(path.join(process.cwd(), "src", "app", "legal", slug, "page.tsx"), "utf8");
+    const fileSrc = fs.readFileSync(path.join(process.cwd(), "src", "app", "(es)", "legal", slug, "page.tsx"), "utf8");
     return (
       !fileSrc.includes('"use client"') &&
       fileSrc.includes("export const metadata") &&
@@ -2575,7 +2575,11 @@ function testFase456VisualMotionSeoSecurityIntegrity() {
     "[F46-03] Las 8 rutas legales son Server Components con metadata explícita y canonical propio (incluyendo /legal/pqrs)"
   );
 
-  const layoutSrc = fs.readFileSync(path.join(process.cwd(), "src", "app", "layout.tsx"), "utf8");
+  // Desde la estructura multipágina, el documento raíz es compartido por los layouts de cada idioma
+  // y el JSON-LD se construye en src/lib/seo.ts.
+  const layoutSrc =
+    fs.readFileSync(path.join(process.cwd(), "src", "components", "layout", "RootDocument.tsx"), "utf8") +
+    fs.readFileSync(path.join(process.cwd(), "src", "lib", "seo.ts"), "utf8");
   assert(
     fs.existsSync(path.join(process.cwd(), "src", "app", "opengraph-image.tsx")) &&
       fs.existsSync(path.join(process.cwd(), "src", "app", "twitter-image.tsx")) &&
@@ -2589,14 +2593,17 @@ function testFase456VisualMotionSeoSecurityIntegrity() {
 
   const langCtx = fs.readFileSync(path.join(process.cwd(), "src", "context", "LanguageContext.tsx"), "utf8");
   const motionPrims = fs.readFileSync(path.join(process.cwd(), "src", "components", "motion", "MotionPrimitives.tsx"), "utf8");
-  const homePage = fs.readFileSync(path.join(process.cwd(), "src", "app", "page.tsx"), "utf8");
+  const homeRoute = fs.readFileSync(path.join(process.cwd(), "src", "app", "(es)", "(site)", "page.tsx"), "utf8");
+  const homePage = fs.readFileSync(path.join(process.cwd(), "src", "components", "pages", "HomeView.tsx"), "utf8");
+  const aboutPage = fs.readFileSync(path.join(process.cwd(), "src", "components", "pages", "AboutView.tsx"), "utf8");
   assert(
     langCtx.includes('<MotionConfig reducedMotion="user">') &&
       motionPrims.includes("useReducedMotion") &&
+      homeRoute.includes("HomeView") &&
       homePage.includes("ManifestoSection") &&
-      homePage.includes("HumanSection") &&
+      aboutPage.includes("HumanSection") &&
       fs.existsSync(path.join(process.cwd(), "src", "components", "hero", "KyvoraHeroComposition.tsx")),
-    "[F46-05] MotionConfig reducedMotion='user', primitivos accesibles, Hero composition, Manifesto y Human en portada"
+    "[F46-05] MotionConfig reducedMotion='user', primitivos accesibles, Hero composition, Manifesto en portada y Human en /nosotros"
   );
 
   const translationsSrc = fs.readFileSync(path.join(process.cwd(), "src", "i18n", "translations.ts"), "utf8");
@@ -2610,6 +2617,217 @@ function testFase456VisualMotionSeoSecurityIntegrity() {
       !translationsSrc.includes("318 324") &&
       !translationsSrc.includes("315201203"),
     "[F46-06] Copy bilingüe limpio de promesas no verificables, fiel al Brand Book y libre de canales obsoletos"
+  );
+}
+
+function testMultipageI18nAndContactHonesty() {
+  console.log(`\n${CYAN}--- 17. ESTRUCTURA MULTIPÁGINA, i18n EN SERVIDOR Y FORMULARIO HONESTO ---${RESET}`);
+
+  const appDir = path.join(process.cwd(), "src", "app");
+  const esPages = ["", "servicios", "laboratorio", "precios", "nosotros", "aportes", "contacto", "recursos"];
+  const enPages = ["", "services", "lab", "pricing", "about", "support", "contact", "resources"];
+  const esOk = esPages.every((dir) => fs.existsSync(path.join(appDir, "(es)", "(site)", dir, "page.tsx")));
+  const enOk = enPages.every((dir) => fs.existsSync(path.join(appDir, "(en)", "en", "(site)", dir, "page.tsx")));
+  assert(esOk && enOk, "[MP-01] Las 8 páginas principales existen como rutas independientes en español y en inglés (/en)");
+
+  const enLegal = ["personal-data", "privacy", "terms", "contracting", "payments-reversals", "pqrs", "cookies", "contributions"];
+  assert(
+    enLegal.every((slug) => {
+      const file = path.join(appDir, "(en)", "en", "legal", slug, "page.tsx");
+      return fs.existsSync(file) && fs.readFileSync(file, "utf8").includes(`canonical: "/en/legal/${slug}"`);
+    }),
+    "[MP-02] Los 8 apartados legales tienen versión en inglés con ruta y canonical propios"
+  );
+
+  const esLayout = fs.readFileSync(path.join(appDir, "(es)", "layout.tsx"), "utf8");
+  const enLayout = fs.readFileSync(path.join(appDir, "(en)", "en", "layout.tsx"), "utf8");
+  const rootDoc = fs.readFileSync(path.join(process.cwd(), "src", "components", "layout", "RootDocument.tsx"), "utf8");
+  const langCtx = fs.readFileSync(path.join(process.cwd(), "src", "context", "LanguageContext.tsx"), "utf8");
+  assert(
+    esLayout.includes('<RootDocument lang="es">') &&
+      enLayout.includes('<RootDocument lang="en">') &&
+      rootDoc.includes("<html lang={lang}") &&
+      !langCtx.includes("navigator.language") &&
+      !langCtx.includes('params.get("lang")'),
+    "[MP-03] El idioma se resuelve por ruta en el servidor (<html lang> correcto, sin detección en el cliente)"
+  );
+
+  const routesSrc = fs.readFileSync(path.join(process.cwd(), "src", "i18n", "routes.ts"), "utf8");
+  const seoSrc = fs.readFileSync(path.join(process.cwd(), "src", "lib", "seo.ts"), "utf8");
+  const sitemapSrc = fs.readFileSync(path.join(appDir, "sitemap.ts"), "utf8");
+  assert(
+    routesSrc.includes('home: { es: "/", en: "/en" }') &&
+      seoSrc.includes('"x-default"') &&
+      sitemapSrc.includes("alternates") &&
+      !sitemapSrc.includes("?lang=en"),
+    "[MP-04] hreflang (es, en, x-default) y sitemap bilingüe apuntan a rutas reales, no a ?lang=en"
+  );
+
+  const nextCfg = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  assert(
+    nextCfg.includes('source: "/recursos/en/:slug"') &&
+      nextCfg.includes('destination: "/en/resources/:slug"') &&
+      nextCfg.includes('key: "lang", value: "en"'),
+    "[MP-05] Las URLs anteriores (/recursos/en, ?lang=en) redirigen de forma permanente a la nueva estructura"
+  );
+
+  const contactRoute = fs.readFileSync(path.join(appDir, "api", "contact", "route.ts"), "utf8");
+  const noResendBranch = contactRoute.slice(contactRoute.indexOf("if (!resend)"), contactRoute.indexOf("resend.emails.send"));
+  assert(
+    noResendBranch.includes("EMAIL_NOT_CONFIGURED") &&
+      noResendBranch.includes("status: 503") &&
+      !noResendBranch.includes("success: true") &&
+      !noResendBranch.includes("cleanEmail") &&
+      contactRoute.includes('code: "DELIVERY_FAILED"'),
+    "[MP-06] /api/contact nunca responde éxito sin Resend (503) ni registra datos personales en logs"
+  );
+
+  const contactSection = fs.readFileSync(path.join(process.cwd(), "src", "components", "ContactSection.tsx"), "utf8");
+  assert(
+    contactSection.includes("response.ok && result?.success === true") &&
+      contactSection.includes('name="aceptaPolitica"') &&
+      contactSection.includes('name="website_hp"'),
+    "[MP-07] El formulario solo muestra éxito con confirmación explícita del servidor y conserva consentimiento y honeypot"
+  );
+
+  const donateSection = fs.readFileSync(path.join(process.cwd(), "src", "components", "DonateSection.tsx"), "utf8");
+  assert(
+    donateSection.includes('fetch("/api/donate/create-transaction"') &&
+      donateSection.includes("window.location.href = data.checkoutUrl") &&
+      donateSection.includes("wompiConfig.minAmountCOP") &&
+      donateSection.includes("wompiConfig.maxAmountCOP"),
+    "[MP-08] El rediseño de Aportes conserva el flujo firmado por servidor hacia el checkout de Wompi y sus límites"
+  );
+}
+
+/**
+ * Carga un módulo TypeScript real de src/ transpilándolo con `typescript` (dependencia
+ * del proyecto). Resuelve el alias "@/" hacia src/. Permite ejecutar funciones reales
+ * en lugar de réplicas.
+ */
+const tsModuleCache = new Map();
+function loadTsModule(relativePath) {
+  const ts = require("typescript");
+  const Module = require("module");
+  const srcRoot = path.join(process.cwd(), "src");
+  const resolveFile = (request, fromDir) => {
+    const base = request.startsWith("@/") ? path.join(srcRoot, request.slice(2)) : path.resolve(fromDir, request);
+    for (const candidate of [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")]) {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
+    }
+    throw new Error(`No se pudo resolver ${request} desde ${fromDir}`);
+  };
+  const load = (file) => {
+    if (tsModuleCache.has(file)) return tsModuleCache.get(file).exports;
+    const source = fs.readFileSync(file, "utf8");
+    const { outputText } = ts.transpileModule(source, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX },
+      fileName: file,
+    });
+    const mod = new Module(file);
+    mod.filename = file;
+    tsModuleCache.set(file, mod);
+    mod.require = (request) =>
+      request.startsWith("@/") || request.startsWith(".") ? load(resolveFile(request, path.dirname(file))) : require(request);
+    mod._compile(outputText, file);
+    return mod.exports;
+  };
+  return load(resolveFile(relativePath, process.cwd()));
+}
+
+function testDonationResultBilingualAndWompiReturn() {
+  console.log(`\n${CYAN}--- 18. RESULTADO DEL APORTE BILINGÜE Y RETORNO DE WOMPI INTACTO ---${RESET}`);
+
+  // Retorno de Wompi: se ejecuta la función real, no una réplica.
+  const wompiLib = loadTsModule("@/lib/wompi");
+  const ref = "KYV-DON-TEST-RETORNO";
+  const prodUrl = wompiLib.buildWompiReturnUrl(ref, {
+    vercelEnv: "production",
+    nodeEnv: "production",
+    siteUrl: "https://kyvora-preview.vercel.app",
+  });
+  const localUrl = wompiLib.buildWompiReturnUrl(ref, { vercelEnv: "", nodeEnv: "development", siteUrl: "http://localhost:3000" });
+  assert(
+    prodUrl === `https://www.kyvora.net.co/donate/resultado?reference=${encodeURIComponent(ref)}` && localUrl === undefined,
+    "[DR-01] buildWompiReturnUrl (función real) sigue devolviendo https://www.kyvora.net.co/donate/resultado?reference=… en producción y omite el retorno en local"
+  );
+
+  const wompiSrc = fs.readFileSync(path.join(process.cwd(), "src", "lib", "wompi.ts"), "utf8");
+  const createTx = fs.readFileSync(path.join(process.cwd(), "src", "app", "api", "donate", "create-transaction", "route.ts"), "utf8");
+  const statusApi = fs.readFileSync(path.join(process.cwd(), "src", "app", "api", "donate", "status", "route.ts"), "utf8");
+  assert(
+    createTx.includes("const redirectUrl = buildWompiReturnUrl(reference);") &&
+      ![wompiSrc, createTx, statusApi].some((src) => src.includes("/en/support/result") || src.includes("kyvora_donation_lang")),
+    "[DR-02] El checkout firmado y la API de estado no conocen la versión inglesa: el retorno y el procesamiento de pagos no cambiaron"
+  );
+
+  // Ambas páginas existen y comparten el mismo componente de verificación.
+  const appDir = path.join(process.cwd(), "src", "app");
+  const esPage = fs.readFileSync(path.join(appDir, "(es)", "donate", "resultado", "page.tsx"), "utf8");
+  const enPagePath = path.join(appDir, "(en)", "en", "support", "result", "page.tsx");
+  const enPage = fs.existsSync(enPagePath) ? fs.readFileSync(enPagePath, "utf8") : "";
+  const esLayout = fs.readFileSync(path.join(appDir, "(es)", "donate", "resultado", "layout.tsx"), "utf8");
+  const enLayout = fs.readFileSync(path.join(appDir, "(en)", "en", "support", "result", "layout.tsx"), "utf8");
+  const robotsSrc = fs.readFileSync(path.join(appDir, "robots.ts"), "utf8");
+  assert(
+    esPage.includes("<DonationResult />") &&
+      enPage.includes("<DonationResult />") &&
+      esPage.includes("<DonationLanguageRedirect />") &&
+      esLayout.includes("index: false") &&
+      enLayout.includes("index: false") &&
+      robotsSrc.includes('"/donate/resultado"') &&
+      robotsSrc.includes('"/en/support/result"'),
+    "[DR-03] /donate/resultado y /en/support/result usan el mismo componente y no se indexan"
+  );
+
+  const component = fs.readFileSync(path.join(process.cwd(), "src", "components", "donate", "DonationResult.tsx"), "utf8");
+  assert(
+    component.includes("fetch(`/api/donate/status?${query}`") &&
+      component.includes("parseWompiReturnParams(searchParams)") &&
+      component.includes("const MAX_POLLS = 5;") &&
+      !/[áéíóúñ¿¡]/.test(component.replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, "").replace(/"Anónimo"/g, "")),
+    "[DR-04] El componente conserva la verificación original (status API, parámetros de Wompi, sondeo limitado) y no tiene textos fijos en español"
+  );
+
+  // Textos en ambos idiomas: misma estructura y todos los códigos de error de la API traducidos.
+  const { donationResultCopy } = loadTsModule("@/i18n/donation-result-copy");
+  const shape = (obj) =>
+    Object.keys(obj)
+      .sort()
+      .map((key) => (obj[key] && typeof obj[key] === "object" && key !== "byCode" ? `${key}{${shape(obj[key])}}` : key))
+      .join(",");
+  const apiCodes = [...new Set([...statusApi.matchAll(/code: "([A-Z_]+)"/g)].map((m) => m[1]))];
+  const enCodes = Object.keys(donationResultCopy.en.errors.byCode);
+  assert(
+    shape(donationResultCopy.es) === shape(donationResultCopy.en) &&
+      apiCodes.length >= 10 &&
+      apiCodes.every((code) => enCodes.includes(code)),
+    `[DR-05] Español e inglés tienen los mismos textos y los ${apiCodes.length} códigos de error de /api/donate/status están traducidos al inglés`
+  );
+
+  const statuses = ["DECLINED", "VOIDED", "ERROR"];
+  assert(
+    ["es", "en"].every((lang) => statuses.every((st) => Boolean(donationResultCopy[lang].rejected.eyebrow[st]))) &&
+      donationResultCopy.es.approved.title("Ana") === "¡Gracias por tu apoyo, Ana!" &&
+      donationResultCopy.en.approved.title("Ana") === "Thank you for your support, Ana!" &&
+      donationResultCopy.es.pending.polling(2, 5).includes("2/5") &&
+      donationResultCopy.en.pending.polling(2, 5).includes("2/5"),
+    "[DR-06] Estados APPROVED, PENDING, DECLINED, VOIDED y ERROR tienen texto en ambos idiomas"
+  );
+
+  const donateSection = fs.readFileSync(path.join(process.cwd(), "src", "components", "DonateSection.tsx"), "utf8");
+  const redirect = fs.readFileSync(path.join(process.cwd(), "src", "components", "donate", "DonationLanguageRedirect.tsx"), "utf8");
+  const routes = loadTsModule("@/i18n/routes");
+  const setIdx = donateSection.indexOf("sessionStorage.setItem(DONATION_LANG_SESSION_KEY, language)");
+  const hrefIdx = donateSection.indexOf("window.location.href = data.checkoutUrl");
+  assert(
+    routes.routePath("donationResult", "es") === "/donate/resultado" &&
+      routes.routePath("donationResult", "en") === "/en/support/result" &&
+      setIdx > 0 &&
+      hrefIdx > setIdx &&
+      redirect.includes('=== "en"') &&
+      redirect.includes("router.replace"),
+    "[DR-07] El idioma del aporte se guarda antes de ir a Wompi y, al volver, /donate/resultado lleva a /en/support/result conservando la consulta"
   );
 }
 
@@ -2631,6 +2849,8 @@ async function runAll() {
   await testSecurityAuditRemediation();
   testFase3ContactBrandAndEditorialIntegrity();
   testFase456VisualMotionSeoSecurityIntegrity();
+  testMultipageI18nAndContactHonesty();
+  testDonationResultBilingualAndWompiReturn();
 
   console.log(`\n${CYAN}====================================================${RESET}`);
   console.log(`Resultados: ${GREEN}${passedCount} pasaron${RESET}, ${failedCount > 0 ? RED : GREEN}${failedCount} fallaron${RESET}`);

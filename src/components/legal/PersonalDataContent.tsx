@@ -6,7 +6,7 @@ import { legalConfig } from "@/config/legal";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function PersonalDataContent() {
-  const { language } = useLanguage();
+  const { language, lp } = useLanguage();
   const isEn = language === "en";
 
   if (isEn) {
@@ -175,7 +175,7 @@ export default function PersonalDataContent() {
           </p>
           <ul className="list-disc pl-6 space-y-1 text-sm text-foreground-muted">
             <li><strong>Legal Email:</strong> <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a></li>
-            <li><strong>Online Portal:</strong> Official filing module at the <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">PQRS Channel</Link>.</li>
+            <li><strong>Online Portal:</strong> Official filing module at the <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">PQRS Channel</Link>.</li>
           </ul>
 
           <div className="space-y-4 pt-2">
@@ -453,7 +453,7 @@ export default function PersonalDataContent() {
         </p>
         <ul className="list-disc pl-6 space-y-1 text-sm text-foreground-muted">
           <li><strong>Correo electrónico institucional:</strong> <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a></li>
-          <li><strong>Formulario en línea:</strong> Módulo oficial de radicación en el <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">Canal PQRS</Link>.</li>
+          <li><strong>Formulario en línea:</strong> Módulo oficial de radicación en el <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">Canal PQRS</Link>.</li>
         </ul>
 
         <div className="space-y-4 pt-2">

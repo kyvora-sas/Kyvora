@@ -20,16 +20,26 @@ export function getLocalizedArticleContent(
   return lang === "en" ? article.en : article.es;
 }
 
+/** Indica si la ruta pertenece al centro editorial en cualquiera de los dos idiomas. */
+export function isResourcesPath(pathname: string): boolean {
+  return (
+    pathname === "/recursos" ||
+    pathname.startsWith("/recursos/") ||
+    pathname === "/en/resources" ||
+    pathname.startsWith("/en/resources/")
+  );
+}
+
 /**
- * Mapea cualquier ruta editorial actual (/recursos o /recursos/en + slug)
+ * Mapea cualquier ruta editorial (/recursos o /en/resources + slug)
  * hacia su equivalente exacto al cambiar de idioma en LanguageToggle.
  */
 export function resolveAlternateRecursosPath(pathname: string, targetLang: Language): string {
-  if (pathname === "/recursos" || pathname === "/recursos/en") {
+  if (pathname === "/recursos" || pathname === "/en/resources") {
     return getResourcePath(targetLang);
   }
 
-  const enPrefix = "/recursos/en/";
+  const enPrefix = "/en/resources/";
   const esPrefix = "/recursos/";
 
   if (pathname.startsWith(enPrefix)) {

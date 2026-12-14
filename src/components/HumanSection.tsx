@@ -11,9 +11,15 @@ import {
   MotionStagger,
 } from "@/components/motion/MotionPrimitives";
 
-export default function HumanSection() {
-  const { language, t } = useLanguage();
-  const recursosHref = language === "en" ? "/recursos/en" : "/recursos";
+export default function HumanSection({
+  headingLevel = "h2",
+}: {
+  /** "h1" cuando la sección encabeza su propia página. */
+  headingLevel?: "h1" | "h2";
+} = {}) {
+  const isPageHeading = headingLevel === "h1";
+  const { language, t, href } = useLanguage();
+  const recursosHref = href("resources");
 
   return (
     <section
@@ -23,13 +29,14 @@ export default function HumanSection() {
     >
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start mb-14">
-          <MotionReveal className="lg:col-span-5 space-y-4">
+          <MotionReveal immediate={isPageHeading} className="lg:col-span-5 space-y-4">
             <span className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[#2B85FF]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#2B85FF]" />
               {t.human.badge}
             </span>
             <KineticHeadline
-              as="h2"
+              as={headingLevel}
+              immediate={isPageHeading}
               className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.14]"
             >
               <span id="human-heading">{t.human.title}</span>
@@ -89,13 +96,13 @@ export default function HumanSection() {
                 <BookOpen className="h-4 w-4 text-[#2B85FF]" />
                 <span>{t.human.resourcesCta}</span>
               </Link>
-              <a
-                href="#contacto"
+              <Link
+                href={href("contact")}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1677FF] px-5 py-3 text-xs font-mono font-semibold uppercase tracking-wider text-white hover:bg-[#2B85FF] transition-colors"
               >
                 <span>{t.human.contactCta}</span>
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </Link>
             </div>
           </div>
         </MotionReveal>

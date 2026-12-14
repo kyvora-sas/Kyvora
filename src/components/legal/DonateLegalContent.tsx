@@ -6,7 +6,7 @@ import { legalConfig } from "@/config/legal";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function DonateLegalContent() {
-  const { language } = useLanguage();
+  const { language, lp } = useLanguage();
   const isEn = language === "en";
 
   if (isEn) {
@@ -102,7 +102,7 @@ export default function DonateLegalContent() {
           </p>
           <p className="text-sm text-foreground-muted leading-relaxed">
             Contributions do not entitle the contributor to demand custom feature development, private proprietary source code transfers, dedicated technical support, or commercial SLAs. Formal software engagements are exclusively regulated by our{" "}
-            <Link href="/legal/contratacion" className="text-[var(--color-accent-cyan)] underline font-medium">
+            <Link href={lp("/legal/contratacion")} className="text-[var(--color-accent-cyan)] underline font-medium">
               General Contracting Terms
             </Link>.
           </p>
@@ -120,12 +120,12 @@ export default function DonateLegalContent() {
               If network drops during bank checkout trigger a <strong>duplicate charge, unverified debit, or demonstrable banking inconsistency</strong>, the contributor may notify KYVORA within <strong>five (5) business days</strong>:
             </p>
             <ul className="list-disc pl-6 space-y-1 text-xs text-foreground-muted">
-              <li>Emailing <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> or submitting a claim at the <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">PQRS Channel</Link>.</li>
+              <li>Emailing <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> or submitting a claim at the <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">PQRS Channel</Link>.</li>
               <li>Attaching the Wompi payment reference (<code>KYV-DON-...</code>) and banking voucher showing duplicate debits.</li>
             </ul>
             <p className="text-foreground-muted text-xs leading-relaxed">
               KYVORA will audit logs with Wompi within two (2) business days and initiate refund processing. Moreover, in events of fraud or unauthorized card use, the contributor holds the right to request <strong>Payment Reversal</strong> under Decree 587 of 2016 as outlined in our{" "}
-              <Link href="/legal/pagos-reversiones" className="text-[var(--color-accent-cyan)] underline">
+              <Link href={lp("/legal/pagos-reversiones")} className="text-[var(--color-accent-cyan)] underline">
                 Payments and Reversals Policy
               </Link>.
             </p>
@@ -140,7 +140,7 @@ export default function DonateLegalContent() {
           </p>
           <p className="text-sm text-foreground-muted leading-relaxed">
             Personal data gathered during the transaction (name, email, transaction reference) is protected under Colombian Law 1581 of 2012 and our{" "}
-            <Link href="/legal/datos-personales" className="text-[var(--color-accent-cyan)] underline font-medium">
+            <Link href={lp("/legal/datos-personales")} className="text-[var(--color-accent-cyan)] underline font-medium">
               Personal Data Processing Policy
             </Link>.
           </p>
@@ -242,7 +242,7 @@ export default function DonateLegalContent() {
         </p>
         <p className="text-sm text-foreground-muted leading-relaxed">
           El aporte voluntario no confiere al aportante el derecho a exigir el desarrollo de funciones a su medida, la entrega de código propietario privado, soporte técnico individualizado, ni el cumplimiento de cronogramas comerciales. Las relaciones de desarrollo de software formal se rigen de forma exclusiva por las{" "}
-          <Link href="/legal/contratacion" className="text-[var(--color-accent-cyan)] underline font-medium">
+          <Link href={lp("/legal/contratacion")} className="text-[var(--color-accent-cyan)] underline font-medium">
             Condiciones Generales de Contratación
           </Link>.
         </p>
@@ -260,12 +260,12 @@ export default function DonateLegalContent() {
             Si por intermitencias de red, caídas de conexión durante el checkout o errores del sistema bancario se generara un <strong>cargo duplicado, cobro no reconocido o inconsistencia transaccional comprobable</strong>, el aportante podrá notificar a KYVORA dentro de los <strong>cinco (5) días hábiles</strong> siguientes a la operación:
           </p>
           <ul className="list-disc pl-6 space-y-1 text-xs text-foreground-muted">
-            <li>Enviando un correo a <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> o radicando la solicitud en el <Link href="/legal/pqrs" className="text-[var(--color-accent-cyan)] underline">Canal PQRS</Link>.</li>
+            <li>Enviando un correo a <a href={`mailto:${legalConfig.owner.legalEmail}`} className="text-[var(--color-accent-cyan)] underline">{legalConfig.owner.legalEmail}</a> o radicando la solicitud en el <Link href={lp("/legal/pqrs")} className="text-[var(--color-accent-cyan)] underline">Canal PQRS</Link>.</li>
             <li>Adjuntando la referencia de pago de Wompi (<code>KYV-DON-...</code>) y el extracto bancario donde se evidencie la duplicidad del cargo.</li>
           </ul>
           <p className="text-foreground-muted text-xs leading-relaxed">
             KYVORA verificará la inconsistencia ante Wompi dentro de los dos (2) días hábiles siguientes y tramitará la anulación y reintegro del cobro excedente. Asimismo, en los supuestos de fraude o transacciones no autorizadas, el aportante conserva intacto el derecho a solicitar la <strong>Reversión del Pago</strong> conforme a los términos del Decreto 587 de 2016 descritos en nuestra{" "}
-            <Link href="/legal/pagos-reversiones" className="text-[var(--color-accent-cyan)] underline">
+            <Link href={lp("/legal/pagos-reversiones")} className="text-[var(--color-accent-cyan)] underline">
               Política de Pagos y Reversiones
             </Link>.
           </p>
@@ -280,7 +280,7 @@ export default function DonateLegalContent() {
         </p>
         <p className="text-sm text-foreground-muted leading-relaxed">
           Los datos personales suministrados para procesar el aporte (nombre o seudónimo, email y referencia de pago) son tratados con estricto apego a la Ley 1581 de 2012 y a nuestra{" "}
-          <Link href="/legal/datos-personales" className="text-[var(--color-accent-cyan)] underline font-medium">
+          <Link href={lp("/legal/datos-personales")} className="text-[var(--color-accent-cyan)] underline font-medium">
             Política de Tratamiento de Datos Personales
           </Link>.
         </p>

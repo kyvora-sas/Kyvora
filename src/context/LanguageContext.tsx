@@ -1,110 +1,77 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";
+import React, { createContext, useCallback, useContext, useEffect, useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import { Language, Translations, translations } from "@/i18n/translations";
+import { siteCopy, type SiteCopy } from "@/i18n/site-copy";
+import { localizePath, routePath, type RouteKey } from "@/i18n/routes";
+import { getAlternateLanguagePath } from "@/i18n/alternate-path";
 
 interface LanguageContextType {
   language: Language;
+  /** Cambia de idioma navegando a la ruta equivalente del otro idioma. */
   setLanguage: (lang: Language) => void;
   t: Translations;
+  /** Textos de la estructura multipágina (navegación, SEO, rediseños). */
+  copy: SiteCopy;
+  /** Traduce una ruta histórica en español (`/legal/pqrs`, `/#contacto`) al idioma actual. */
+  lp: (path: string) => string;
+  /** Ruta de una página principal en el idioma actual. */
+  href: (key: RouteKey) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
-const LANG_EVENT = "kyvora:lang-change";
 
-function subscribeLanguage(listener: () => void): () => void {
-  if (typeof window === "undefined") {
-    return () => {};
-  }
-  const onChange = () => listener();
-  window.addEventListener(LANG_EVENT, onChange);
-  window.addEventListener("popstate", onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    window.removeEventListener(LANG_EVENT, onChange);
-    window.removeEventListener("popstate", onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
-
-function getLanguageSnapshot(): Language {
-  if (typeof window === "undefined") {
-    return "es";
-  }
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const urlLang = params.get("lang");
-    if (urlLang === "en" || urlLang === "es") {
-      return urlLang;
-    }
-
-    const savedLang = localStorage.getItem("kyvora_lang");
-    if (savedLang === "en" || savedLang === "es") {
-      return savedLang;
-    }
-
-    if (navigator.language && navigator.language.toLowerCase().startsWith("en")) {
-      return "en";
-    }
-  } catch {
-    // Ignorar en entornos restringidos
-  }
-  return "es";
-}
-
-function getServerLanguageSnapshot(): Language {
-  return "es";
-}
-
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+/**
+ * El idioma lo decide la ruta en el servidor (`/` español, `/en` inglés), por lo
+ * que el HTML llega ya traducido y con `<html lang>` correcto. Aquí no se lee
+ * `localStorage` ni el idioma del navegador: eso provocaba contenido distinto
+ * entre servidor y cliente.
+ */
+export function LanguageProvider({
+  language,
+  children,
+}: {
+  language: Language;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
-  const storedLanguage = useSyncExternalStore(
-    subscribeLanguage,
-    getLanguageSnapshot,
-    getServerLanguageSnapshot
-  );
-
-  // En rutas editoriales con URL por idioma (/recursos vs /recursos/en), la ruta determina el idioma efectivo
-  const isRecursosEn = pathname === "/recursos/en" || pathname?.startsWith("/recursos/en/");
-  const isRecursosEs =
-    (pathname === "/recursos" || pathname?.startsWith("/recursos/")) && !isRecursosEn;
-
-  const language: Language = isRecursosEn ? "en" : isRecursosEs ? "es" : storedLanguage;
+  const router = useRouter();
 
   useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = language;
+    try {
+      localStorage.setItem("kyvora_lang", language);
+    } catch {
+      // Almacenamiento no disponible (modo privado o restricciones del navegador)
     }
   }, [language]);
 
-  const setLanguage = (lang: Language) => {
-    try {
-      localStorage.setItem("kyvora_lang", lang);
-      document.documentElement.lang = lang;
+  const setLanguage = useCallback(
+    (target: Language) => {
+      if (target === language) return;
+      const destination = getAlternateLanguagePath(pathname || "/", target);
+      // Cada idioma tiene su propio layout raíz: Next.js hace una carga completa al cruzarlos.
+      router.push(destination);
+    },
+    [language, pathname, router]
+  );
 
-      if (!pathname?.startsWith("/recursos")) {
-        const url = new URL(window.location.href);
-        if (lang === "es") {
-          url.searchParams.delete("lang");
-        } else {
-          url.searchParams.set("lang", lang);
-        }
-        window.history.replaceState({}, "", url.toString());
-      }
-
-      window.dispatchEvent(new Event(LANG_EVENT));
-    } catch {
-      // Ignorar en entornos restringidos
-    }
-  };
+  const value = useMemo<LanguageContextType>(
+    () => ({
+      language,
+      setLanguage,
+      t: translations[language],
+      copy: siteCopy[language],
+      lp: (path: string) => localizePath(path, language),
+      href: (key: RouteKey) => routePath(key, language),
+    }),
+    [language, setLanguage]
+  );
 
   return (
     <MotionConfig reducedMotion="user">
-      <LanguageContext.Provider value={{ language, setLanguage, t: translations[language] }}>
-        {children}
-      </LanguageContext.Provider>
+      <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
     </MotionConfig>
   );
 }

@@ -1,5 +1,8 @@
 "use client";
 
+import type { Language } from "@/i18n/translations";
+import { contactPathWithService } from "@/i18n/routes";
+
 export type ContactServiceOption =
   | ""
   | "Landing Page / Web"
@@ -47,6 +50,11 @@ export function setSelectedContactService(value: ContactServiceOption) {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(SERVICE_EVENT, { detail: value }));
   }
+}
+
+/** Enlace a la página de contacto con el servicio del plan o servicio `id` preseleccionado. */
+export function contactHrefForService(id: string, lang: Language): string {
+  return contactPathWithService(lang, mapServiceOrTierToContactOption(id));
 }
 
 export function triggerContactServiceSelection(id: string) {

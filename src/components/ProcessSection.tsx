@@ -27,7 +27,13 @@ const STAGE_ICONS: Record<string, LucideIcon> = {
   "05": GitBranch,
 };
 
-export default function ProcessSection() {
+export default function ProcessSection({
+  headingLevel = "h2",
+}: {
+  /** "h1" cuando la sección encabeza su propia página. */
+  headingLevel?: "h1" | "h2";
+} = {}) {
+  const isPageHeading = headingLevel === "h1";
   const { language, t } = useLanguage();
   const isEn = language === "en";
   const prefersReduced = useReducedMotion();
@@ -97,13 +103,14 @@ export default function ProcessSection() {
       <Container className="relative z-10">
         {/* Encabezado Editorial */}
         <div className="mb-12 md:mb-16 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#252D3A] pb-8">
-          <MotionReveal className="space-y-3">
+          <MotionReveal immediate={isPageHeading} className="space-y-3">
             <div className="inline-flex items-center gap-2.5 text-xs font-mono tracking-[0.18em] uppercase text-[#2B85FF]">
               <span className="w-2 h-2 rounded-full bg-[#1677FF] animate-pulse" />
               <span>{t.process.badge}</span>
             </div>
             <KineticHeadline
-              as="h2"
+              as={headingLevel}
+              immediate={isPageHeading}
               className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white"
             >
               <span id="process-heading">{t.process.title}</span>

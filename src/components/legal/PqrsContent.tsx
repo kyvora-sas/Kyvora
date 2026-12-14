@@ -4,12 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import LegalLayout from "@/components/LegalLayout";
 import { legalConfig } from "@/config/legal";
-import { siteConfig } from "@/config/site";
+import { whatsappHref } from "@/config/site";
 import { ArrowRight, CheckCircle2, AlertCircle, Clock, ShieldCheck, Printer } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function PqrsContent() {
-  const { language } = useLanguage();
+  const { language, lp } = useLanguage();
   const isEn = language === "en";
 
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -334,7 +334,7 @@ export default function PqrsContent() {
                 />
                 <label htmlFor="aceptaPolitica" className="text-xs text-foreground-muted leading-relaxed cursor-pointer font-light">
                   I authorize KYVORA to process my personal data for the reception, processing, investigation, and formal notification of this request, in accordance with the{" "}
-                  <Link href="/legal/datos-personales" target="_blank" className="text-[var(--color-accent-cyan)] underline">
+                  <Link href={lp("/legal/datos-personales")} target="_blank" className="text-[var(--color-accent-cyan)] underline">
                     Personal Data Processing Policy
                   </Link>{" "}
                   (Statutory Law 1581 of 2012).
@@ -375,7 +375,7 @@ export default function PqrsContent() {
             </li>
             <li>
               <strong>Official Support WhatsApp:</strong>{" "}
-              <a href={siteConfig.contacts.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--color-accent-cyan)] underline font-medium">
+              <a href={whatsappHref(language)} target="_blank" rel="noopener noreferrer" className="text-[var(--color-accent-cyan)] underline font-medium">
                 {legalConfig.owner.phone}
               </a>
             </li>
@@ -623,7 +623,7 @@ export default function PqrsContent() {
               />
               <label htmlFor="aceptaPolitica" className="text-xs text-foreground-muted leading-relaxed cursor-pointer font-light">
                 Autorizo a KYVORA el tratamiento de mis datos personales para la recepción, trámite, investigación y notificación de la respuesta de esta solicitud, conforme a la{" "}
-                <Link href="/legal/datos-personales" target="_blank" className="text-[var(--color-accent-cyan)] underline">
+                <Link href={lp("/legal/datos-personales")} target="_blank" className="text-[var(--color-accent-cyan)] underline">
                   Política de Tratamiento de Datos Personales
                 </Link>{" "}
                 (Ley 1581 de 2012).
@@ -664,7 +664,7 @@ export default function PqrsContent() {
           </li>
           <li>
             <strong>WhatsApp oficial de soporte:</strong>{" "}
-            <a href={siteConfig.contacts.whatsappUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--color-accent-cyan)] underline font-medium">
+            <a href={whatsappHref(language)} target="_blank" rel="noopener noreferrer" className="text-[var(--color-accent-cyan)] underline font-medium">
               {legalConfig.owner.phone}
             </a>
           </li>

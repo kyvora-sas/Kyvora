@@ -6,7 +6,7 @@ import { legalConfig } from "@/config/legal";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function ContractContent() {
-  const { language } = useLanguage();
+  const { language, lp } = useLanguage();
   const isEn = language === "en";
 
   if (isEn) {
@@ -163,7 +163,7 @@ export default function ContractContent() {
           </p>
           <p className="text-sm text-foreground-muted leading-relaxed">
             For procedural requirements and reversal claims, please review our{" "}
-            <Link href="/legal/pagos-reversiones" className="text-[var(--color-accent-cyan)] underline font-medium">
+            <Link href={lp("/legal/pagos-reversiones")} className="text-[var(--color-accent-cyan)] underline font-medium">
               Payments, Retracto, and Reversals Policy
             </Link>.
           </p>
@@ -326,7 +326,7 @@ export default function ContractContent() {
         </p>
         <p className="text-sm text-foreground-muted leading-relaxed">
           Para conocer las condiciones detalladas, plazos y procedimientos de devolución, consulte nuestra sección de{" "}
-          <Link href="/legal/pagos-reversiones" className="text-[var(--color-accent-cyan)] underline font-medium">
+          <Link href={lp("/legal/pagos-reversiones")} className="text-[var(--color-accent-cyan)] underline font-medium">
             Pagos, Retracto y Reversión del Pago
           </Link>.
         </p>

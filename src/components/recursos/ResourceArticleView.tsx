@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Calendar, Clock, Languages } from "lucide-react";
 import type { Language } from "@/i18n/translations";
+import { contactPathWithService, routePath } from "@/i18n/routes";
 import type { ResourceArticle } from "@/content/recursos/types";
 import { getResourcePath } from "@/content/recursos/types";
 import { getLocalizedArticleContent, getPublishedArticles } from "@/content/recursos/helpers";
@@ -28,7 +29,7 @@ export function ResourceArticleView({
   const headings = content.blocks.filter((b) => b.type === "heading" && b.level === 2);
   const relatedArticles = getPublishedArticles().filter((a) => a.id !== article.id);
 
-  const contactPreselectHref = `/?service=${encodeURIComponent(article.relatedServiceValue)}#contacto`;
+  const contactPreselectHref = contactPathWithService(lang, article.relatedServiceValue);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -99,7 +100,7 @@ export function ResourceArticleView({
         {/* Top bar: Breadcrumb + Language Switch */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[rgba(175,196,232,0.12)] mb-10">
           <nav aria-label={isEn ? "Breadcrumb" : "Ruta de navegación"} className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#8F9BB3]">
-            <Link href="/" className="hover:text-white transition-colors">
+            <Link href={routePath("home", lang)} className="hover:text-white transition-colors">
               {isEn ? "Home" : "Inicio"}
             </Link>
             <span aria-hidden="true">/</span>
@@ -176,7 +177,7 @@ export function ResourceArticleView({
                 >
                   {content.ctaButtonLabel}
                 </Button>
-                <Button variant="secondary" href="/#precios">
+                <Button variant="secondary" href={routePath("pricing", lang)}>
                   {isEn ? "Reference pricing" : "Precios referenciales"}
                 </Button>
               </div>

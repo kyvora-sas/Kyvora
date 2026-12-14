@@ -6,7 +6,7 @@ import { legalConfig } from "@/config/legal";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function TermsContent() {
-  const { language } = useLanguage();
+  const { language, lp } = useLanguage();
   const isEn = language === "en";
 
   if (isEn) {
@@ -119,7 +119,7 @@ export default function TermsContent() {
           <h2 className="text-2xl font-bold text-white tracking-tight">8. Communications, Quotes, and Proposals</h2>
           <p>
             Inquiries and project descriptions sent via our contact forms represent good-faith commercial approximations. Submitting or receiving a preliminary estimate <strong>does not constitute a binding service contract</strong> nor obligate KYVORA to commence work until a formal agreement is executed in accordance with our{" "}
-            <Link href="/legal/contratacion" className="text-[var(--color-accent-cyan)] underline font-medium">
+            <Link href={lp("/legal/contratacion")} className="text-[var(--color-accent-cyan)] underline font-medium">
               Contract Terms
             </Link>.
           </p>
@@ -257,7 +257,7 @@ export default function TermsContent() {
         <h2 className="text-2xl font-bold text-white tracking-tight">8. Comunicaciones, Cotizaciones y Propuestas</h2>
         <p>
           Las comunicaciones, descripciones de proyectos o solicitudes de presupuesto enviadas a través del formulario de contacto constituyen aproximaciones comerciales de buena fe. El envío o recepción de una consulta o cotización referencial <strong>no perfecciona por sí mismo un contrato vinculante de prestación de servicios</strong> ni genera la obligación de iniciar labores hasta tanto no medie un acuerdo expreso formal conforme a nuestras{" "}
-          <Link href="/legal/contratacion" className="text-[var(--color-accent-cyan)] underline font-medium">
+          <Link href={lp("/legal/contratacion")} className="text-[var(--color-accent-cyan)] underline font-medium">
             Condiciones de Contratación
           </Link>.
         </p>

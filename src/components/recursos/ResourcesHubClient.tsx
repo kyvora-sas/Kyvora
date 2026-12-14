@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Languages, ArrowRight } from "lucide-react";
 import type { Language } from "@/i18n/translations";
+import { routePath } from "@/i18n/routes";
+import { getResourcePath } from "@/content/recursos/types";
 import type { ResourceArticle, ResourceCategory } from "@/content/recursos/types";
 import { ResourceCard } from "./ResourceCard";
 import { Button, Container, EmptyState, ModularGrid, SectionHeader } from "@/components/ui";
@@ -43,7 +45,7 @@ export function ResourcesHubClient({
         {/* Top bar: Breadcrumb + alternate language route */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-[rgba(175,196,232,0.12)] mb-12">
           <nav aria-label={isEn ? "Breadcrumb" : "Ruta de navegación"} className="flex items-center gap-2 text-xs font-mono text-[#8F9BB3]">
-            <Link href="/" className="hover:text-white transition-colors">
+            <Link href={routePath("home", lang)} className="hover:text-white transition-colors">
               {isEn ? "Home" : "Inicio"}
             </Link>
             <span aria-hidden="true">/</span>
@@ -51,7 +53,7 @@ export function ResourcesHubClient({
           </nav>
 
           <Link
-            href={isEn ? "/recursos" : "/recursos/en"}
+            href={getResourcePath(isEn ? "es" : "en")}
             hrefLang={isEn ? "es" : "en"}
             className="inline-flex items-center gap-2 rounded-full border border-[#252D3A] bg-[#0D121D] hover:border-[#1677FF]/60 px-3.5 py-1.5 text-xs font-mono text-[#AFC4E8] hover:text-white transition-colors"
           >
@@ -142,12 +144,12 @@ export function ResourcesHubClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Button variant="secondary" href="/#servicios">
+            <Button variant="secondary" href={routePath("services", lang)}>
               {isEn ? "View Services" : "Ver Servicios"}
             </Button>
             <Button
               variant="primary"
-              href="/#contacto"
+              href={routePath("contact", lang)}
               rightIcon={<ArrowRight className="w-4 h-4" aria-hidden="true" />}
             >
               {isEn ? "Start a Conversation" : "Conversar sobre un proyecto"}

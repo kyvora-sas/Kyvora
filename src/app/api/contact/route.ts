@@ -19,6 +19,7 @@ export async function POST(request: Request) {
         {
           error:
             "Has alcanzado el límite de solicitudes por ahora. Por favor, intenta de nuevo en unos minutos o escríbenos directamente a WhatsApp.",
+          code: "RATE_LIMITED",
         },
         {
           status: 429,
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
         {
           error:
             "Por favor, completa todos los campos requeridos (Nombre, Email, Tipo de Proyecto y Descripción).",
+          code: "VALIDATION",
         },
         { status: 400 }
       );
@@ -54,6 +56,7 @@ export async function POST(request: Request) {
         {
           error:
             "Debes autorizar el tratamiento de tus datos personales conforme a nuestra política para enviar el mensaje.",
+          code: "CONSENT_REQUIRED",
         },
         { status: 400 }
       );
@@ -63,7 +66,7 @@ export async function POST(request: Request) {
     const cleanEmail = sanitizeAndValidateEmail(String(email));
     if (!cleanEmail) {
       return NextResponse.json(
-        { error: "La dirección de correo electrónico ingresada no tiene un formato válido." },
+        { error: "La dirección de correo electrónico ingresada no tiene un formato válido.", code: "VALIDATION" },
         { status: 400 }
       );
     }
@@ -78,16 +81,19 @@ export async function POST(request: Request) {
     const safeEmailHtml = escapeHtml(cleanEmail);
     const safeIpHtml = escapeHtml(ip);
 
-    // 6. Envío seguro mediante Resend
+    // 6. Envío seguro mediante Resend.
+    // Sin proveedor de correo configurado el mensaje NO se entrega: se informa el fallo
+    // al visitante (nunca un falso "enviado") y no se registran sus datos personales.
     if (!resend) {
-      console.warn(
-        "[contact] RESEND_API_KEY no configurado en entorno. Mensaje registrado en registro de auditoría:",
-        { cleanNombre, cleanEmail, cleanTipo, cleanPresupuesto }
+      console.error("[contact] RESEND_API_KEY no configurado: mensaje rechazado sin entregar.");
+      return NextResponse.json(
+        {
+          error:
+            "El envío por formulario no está disponible en este momento. Tu mensaje no fue enviado; escríbenos por WhatsApp o correo.",
+          code: "EMAIL_NOT_CONFIGURED",
+        },
+        { status: 503 }
       );
-      return NextResponse.json({
-        success: true,
-        note: "Mensaje procesado en entorno local/staging.",
-      });
     }
 
     const { data, error } = await resend.emails.send({
@@ -117,6 +123,7 @@ export async function POST(request: Request) {
         {
           error:
             "No fue posible entregar el mensaje al servidor de correo. Por favor, contáctanos por WhatsApp.",
+          code: "DELIVERY_FAILED",
         },
         { status: 502 }
       );
@@ -126,7 +133,7 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     console.error("[contact] Error interno no controlado:", error);
     return NextResponse.json(
-      { error: "Error interno del servidor procesando el formulario." },
+      { error: "Error interno del servidor procesando el formulario.", code: "INTERNAL" },
       { status: 500 }
     );
   }

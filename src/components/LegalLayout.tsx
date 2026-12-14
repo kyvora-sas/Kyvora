@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowLeft, ShieldCheck, Scale, ExternalLink, ChevronRight } from "lucide-react";
 import KyvoraLogo from "@/components/brand/KyvoraLogo";
 import { siteConfig } from "@/config/site";
@@ -35,18 +36,19 @@ export default function LegalLayout({
   normativeBase,
   children,
 }: LegalLayoutProps) {
-  const { language } = useLanguage();
+  const { language, lp, href } = useLanguage();
+  const pathname = usePathname();
   const isEn = language === "en";
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-[var(--color-accent)] selection:text-white">
       {/* Top Header */}
-      <header className="border-b border-white/10 bg-surface/80 backdrop-blur-md sticky top-0 z-40 px-6 py-4 no-print">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF] rounded-lg p-1" aria-label="KYVORA - Inicio">
+      <header className="border-b border-white/10 bg-surface/80 backdrop-blur-md sticky top-0 z-40 px-4 sm:px-6 py-3 sm:py-4 no-print">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
+          <Link href={href("home")} className="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF] rounded-lg p-1" aria-label={isEn ? "KYVORA — Home" : "KYVORA — Inicio"}>
             <KyvoraLogo variant="lockup" size="sm" />
           </Link>
-          <div className="flex items-center gap-3 sm:gap-4 text-sm">
+          <div className="flex items-center gap-2 sm:gap-4 text-sm shrink-0">
             <LanguageToggle />
             <PrintButton
               label={isEn ? "Print / Save PDF" : "Imprimir / Guardar PDF"}
@@ -57,11 +59,12 @@ export default function LegalLayout({
               }
             />
             <Link
-              href="/"
-              className="flex items-center gap-2 text-foreground-muted hover:text-white transition-colors text-xs font-mono"
+              href={href("home")}
+              aria-label={isEn ? "Back to home" : "Volver al inicio"}
+              className="inline-flex items-center justify-center gap-2 min-h-[36px] min-w-[36px] text-foreground-muted hover:text-white transition-colors text-xs font-mono"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>{isEn ? "Home" : "Inicio"}</span>
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{isEn ? "Home" : "Inicio"}</span>
             </Link>
           </div>
         </div>
@@ -81,8 +84,13 @@ export default function LegalLayout({
             return (
               <Link
                 key={item.href}
-                href={item.href}
-                className="px-2.5 py-1 rounded-md text-foreground-muted hover:text-white hover:bg-white/5 transition-colors"
+                href={lp(item.href)}
+                aria-current={pathname === lp(item.href) ? "page" : undefined}
+                className={`px-2.5 py-1.5 rounded-md transition-colors ${
+                  pathname === lp(item.href)
+                    ? "text-white bg-[#1677FF]/15 border border-[#1677FF]/40"
+                    : "text-foreground-muted hover:text-white hover:bg-white/5 border border-transparent"
+                }`}
               >
                 {label}
               </Link>
@@ -92,13 +100,13 @@ export default function LegalLayout({
       </nav>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-4xl mx-auto w-full px-6 py-8 md:py-16">
+      <main id="contenido-principal" className="flex-1 max-w-4xl mx-auto w-full px-5 sm:px-6 py-8 md:py-16">
         {/* Breadcrumb Navigation */}
         <nav
           aria-label={isEn ? "Breadcrumbs" : "Miga de pan"}
           className="mb-6 flex items-center gap-2 text-xs font-mono text-foreground-muted no-print"
         >
-          <Link href="/" className="hover:text-white transition-colors">
+          <Link href={href("home")} className="hover:text-white transition-colors">
             {isEn ? "Home" : "Inicio"}
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-foreground-muted/40" />
@@ -178,7 +186,7 @@ export default function LegalLayout({
             {siteConfig.legalNav.map((item) => {
               const label = legalNavMap[item.href]?.[language] || item.label;
               return (
-                <Link key={item.href} href={item.href} className="hover:text-white transition-colors">
+                <Link key={item.href} href={lp(item.href)} className="hover:text-white transition-colors">
                   {label}
                 </Link>
               );

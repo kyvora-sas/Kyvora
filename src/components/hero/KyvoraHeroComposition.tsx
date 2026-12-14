@@ -31,7 +31,7 @@ function getServerSnapshot() {
 }
 
 export default function KyvoraHeroComposition() {
-  const { t } = useLanguage();
+  const { t, href } = useLanguage();
   const prefersReduced = useReducedMotion();
   const cardRef = useRef<HTMLDivElement | null>(null);
 
@@ -209,7 +209,7 @@ export default function KyvoraHeroComposition() {
         {/* Módulos inferiores Studio / Lab con jerarquía dual y microinteracción táctil */}
         <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-[#252D3A]/80 divide-y sm:divide-y-0 sm:divide-x divide-[#252D3A]/80 bg-[#080B12]/80 backdrop-blur-md">
           <Link
-            href="#servicios"
+            href={href("services")}
             className="group relative p-5 sm:p-6 hover:bg-[#141B2B]/70 transition-all duration-300 flex flex-col justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
           >
             <div className="flex items-center justify-between">
@@ -225,7 +225,7 @@ export default function KyvoraHeroComposition() {
           </Link>
 
           <Link
-            href="#laboratorio"
+            href={href("lab")}
             className="group relative p-5 sm:p-6 hover:bg-[#141B2B]/70 transition-all duration-300 flex flex-col justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
           >
             <div className="flex items-center justify-between">

@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { triggerContactServiceSelection } from "@/lib/service-selection";
+import { contactHrefForService, triggerContactServiceSelection } from "@/lib/service-selection";
 import { Container } from "@/components/ui";
 import { KineticHeadline, MotionReveal } from "@/components/motion/MotionPrimitives";
 import { KYVORA_DURATION, KYVORA_EASE } from "@/lib/motion";
@@ -140,9 +140,11 @@ function getServerSnapshot() {
 function ServiceDetailBody({
   service,
   t,
+  language,
 }: {
   service: ServiceItem;
   t: Translations;
+  language: "es" | "en";
 }) {
   return (
     <div className="space-y-6 pt-5 border-t border-[#252D3A]">
@@ -204,7 +206,7 @@ function ServiceDetailBody({
           {service.howToQuote}
         </p>
         <Link
-          href="#contacto"
+          href={contactHrefForService(service.id, language)}
           onClick={() => triggerContactServiceSelection(service.id)}
           className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1677FF] hover:bg-[#2B85FF] text-white text-xs font-mono uppercase tracking-wider transition-all duration-200 shrink-0 shadow-[0_0_20px_rgba(22,119,255,0.3)] hover:shadow-[0_0_28px_rgba(43,133,255,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
         >
@@ -216,7 +218,13 @@ function ServiceDetailBody({
   );
 }
 
-export default function Services() {
+export default function Services({
+  headingLevel = "h2",
+}: {
+  /** "h1" cuando la sección encabeza su propia página. */
+  headingLevel?: "h1" | "h2";
+} = {}) {
+  const isPageHeading = headingLevel === "h1";
   const { language, t } = useLanguage();
   const isEn = language === "en";
   const prefersReduced = useReducedMotion();
@@ -264,13 +272,14 @@ export default function Services() {
       <Container className="relative z-10">
         {/* Header Studio Editorial */}
         <div className="mb-12 md:mb-16 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#252D3A] pb-8">
-          <MotionReveal className="space-y-3">
+          <MotionReveal immediate={isPageHeading} className="space-y-3">
             <div className="inline-flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-[#2B85FF]">
               <span className="w-2 h-2 rounded-full bg-[#1677FF] shadow-[0_0_8px_#1677FF] animate-pulse" />
               <span>{t.services.badge}</span>
             </div>
             <KineticHeadline
-              as="h2"
+              as={headingLevel}
+              immediate={isPageHeading}
               className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white leading-[1.08]"
             >
               <span id="services-heading">{t.services.title}</span>
@@ -445,7 +454,7 @@ export default function Services() {
                       </button>
 
                       <Link
-                        href="#contacto"
+                        href={contactHrefForService(service.id, language)}
                         onClick={() => triggerContactServiceSelection(service.id)}
                         className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#AFC4E8] hover:text-white transition-colors group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
                       >
@@ -465,7 +474,7 @@ export default function Services() {
                           transition={{ duration: KYVORA_DURATION.base, ease: KYVORA_EASE.standard }}
                           className="overflow-hidden"
                         >
-                          <ServiceDetailBody service={service} t={t} />
+                          <ServiceDetailBody service={service} t={t} language={language} />
                         </motion.div>
                       )}
                     </AnimatePresence>

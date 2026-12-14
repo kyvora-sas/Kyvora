@@ -4,59 +4,74 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Menu, X, ArrowUpRight, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  BadgeDollarSign,
+  BookOpen,
+  FlaskConical,
+  HeartHandshake,
+  House,
+  Layers,
+  Menu,
+  MessageCircle,
+  MessageSquare,
+  Scale,
+  Sparkles,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import KyvoraLogo from "@/components/brand/KyvoraLogo";
-import { siteConfig } from "@/config/site";
+import { whatsappHref } from "@/config/site";
 import { useLanguage } from "@/context/LanguageContext";
 import LanguageToggle from "@/components/LanguageToggle";
 import { KYVORA_DURATION, KYVORA_EASE } from "@/lib/motion";
+import { MAIN_ROUTE_KEYS, type MainRouteKey } from "@/i18n/routes";
 
-const SECTION_HASHES = ["#servicios", "#laboratorio", "#precios", "#proceso", "#donate", "#contacto"];
+const NAV_ICONS: Record<MainRouteKey, LucideIcon> = {
+  home: House,
+  services: Layers,
+  lab: FlaskConical,
+  pricing: BadgeDollarSign,
+  about: Users,
+  resources: BookOpen,
+  support: HeartHandshake,
+  contact: MessageSquare,
+};
+
+/** Enlaces de la barra de escritorio: Inicio vive en el logo y Contacto es el botón principal. */
+const DESKTOP_KEYS: MainRouteKey[] = ["services", "lab", "pricing", "about", "resources", "support"];
 
 export default function Navbar() {
-  const { t, language } = useLanguage();
-  const pathname = usePathname();
+  const { t, copy, href, language } = useLanguage();
+  const pathname = usePathname() || "/";
   const prefersReduced = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeHash, setActiveHash] = useState<string>("");
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeDrawerBtnRef = useRef<HTMLButtonElement>(null);
 
-  const isHome = pathname === "/";
+  const isActive = useCallback(
+    (key: MainRouteKey) => {
+      const target = href(key);
+      if (key === "home") return pathname === target;
+      return pathname === target || pathname.startsWith(`${target}/`);
+    },
+    [href, pathname]
+  );
 
-  const resolveNavHref = (rawHref: string): string => {
-    if (rawHref === "/recursos") {
-      return language === "en" ? "/recursos/en" : "/recursos";
-    }
-    if (rawHref.startsWith("#") && !isHome) {
-      return `/${rawHref}`;
-    }
-    return rawHref;
-  };
-
-  const navLabels: Record<string, string> = {
-    "#servicios": t.nav.services,
-    "#laboratorio": t.nav.lab,
-    "#precios": t.nav.pricing,
-    "#proceso": t.nav.process,
-    "/recursos": t.nav.resources,
-    "#donate": t.nav.donate,
-    "#contacto": t.nav.contact,
-  };
-
-  const closeMenu = useCallback(() => {
+  const closeMenu = useCallback((restoreFocus = true) => {
     setIsOpen(false);
-    requestAnimationFrame(() => {
-      triggerRef.current?.focus();
-    });
+    if (restoreFocus) {
+      requestAnimationFrame(() => triggerRef.current?.focus());
+    }
   }, []);
 
   useEffect(() => {
     const handleScroll = () => {
-      const isScrolled = window.scrollY > 20;
+      const isScrolled = window.scrollY > 12;
       setScrolled((prev) => (prev !== isScrolled ? isScrolled : prev));
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -64,58 +79,18 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Seguimiento pasivo de sección activa en la portada (diferido para no competir con la hidratación inicial)
+  // Bloquea el scroll del documento y lleva el foco al diálogo mientras está abierto
   useEffect(() => {
-    if (!isHome || typeof IntersectionObserver === "undefined") {
-      return;
-    }
-
-    let observer: IntersectionObserver | null = null;
-    const timer = setTimeout(() => {
-      const elements = SECTION_HASHES.map((hash) => document.getElementById(hash.slice(1))).filter(
-        (el): el is HTMLElement => Boolean(el)
-      );
-
-      if (elements.length === 0) return;
-
-      observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-          if (visible?.target.id) {
-            setActiveHash(`#${visible.target.id}`);
-          }
-        },
-        { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.3, 0.6] }
-      );
-
-      elements.forEach((el) => observer?.observe(el));
-    }, 600);
-
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => closeDrawerBtnRef.current?.focus());
     return () => {
-      clearTimeout(timer);
-      observer?.disconnect();
-    };
-  }, [isHome]);
-
-  // Lock body scroll and set initial focus inside dialog when open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      requestAnimationFrame(() => {
-        closeDrawerBtnRef.current?.focus();
-      });
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen]);
 
-  // Escape key & strict Focus Trap when mobile drawer is open
+  // Escape y trampa de foco en el menú móvil
   useEffect(() => {
     if (!isOpen) return;
 
@@ -149,6 +124,19 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, closeMenu]);
 
+  // Cierra el menú si el ancho pasa a escritorio
+  useEffect(() => {
+    if (!isOpen) return;
+    const media = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      if (media.matches) setIsOpen(false);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [isOpen]);
+
+  const contactActive = isActive("contact");
+
   return (
     <>
       <a href="#contenido-principal" className="skip-link">
@@ -156,18 +144,18 @@ export default function Navbar() {
       </a>
 
       <header
-        className={`fixed top-0 left-0 w-full z-40 transition-all duration-300 ${
+        className={`fixed top-0 left-0 w-full z-40 transition-[background-color,border-color,box-shadow,padding] duration-300 ${
           scrolled
-            ? "bg-[#080B12]/92 backdrop-blur-xl border-b border-[#252D3A] py-3 shadow-2xl shadow-black/50"
-            : "bg-[#080B12]/60 backdrop-blur-sm py-4 border-b border-transparent"
+            ? "bg-[#080B12]/92 backdrop-blur-xl border-b border-[#252D3A] py-2.5 shadow-2xl shadow-black/40"
+            : "bg-[#080B12]/70 backdrop-blur-md py-3.5 border-b border-transparent"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3.5 min-[360px]:px-5 sm:px-6 flex items-center justify-between gap-2 min-[360px]:gap-4">
-          {/* Brand Logo */}
+        <div className="max-w-7xl mx-auto px-4 min-[360px]:px-5 sm:px-6 flex items-center justify-between gap-3">
           <Link
-            href="/"
+            href={href("home")}
             className="flex items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF] rounded-lg p-1 shrink-0"
-            aria-label="KYVORA - Inicio"
+            aria-label={`KYVORA — ${copy.pages.home.label}`}
+            aria-current={isActive("home") ? "page" : undefined}
           >
             <KyvoraLogo
               variant="lockup"
@@ -176,68 +164,59 @@ export default function Navbar() {
             />
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav
-            className="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-medium"
-            aria-label={t.nav.navigationLabel}
-          >
-            {siteConfig.navigation.map((item) => {
-              const targetHref = resolveNavHref(item.href);
-              const isRecursos = item.href === "/recursos" && pathname?.startsWith("/recursos");
-              const isSectionActive = isHome && item.href.startsWith("#") && activeHash === item.href;
-              const isActive = isRecursos || isSectionActive;
-
-              return (
-                <Link
-                  key={item.href}
-                  href={targetHref}
-                  className={`transition-colors relative py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF] rounded whitespace-nowrap ${
-                    isActive ? "text-white font-semibold" : "text-[#9AA5B8] hover:text-white"
-                  }`}
-                >
-                  <span>{navLabels[item.href] || item.label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[#1677FF]"
-                    />
-                  )}
-                </Link>
-              );
-            })}
+          {/* Navegación de escritorio */}
+          <nav className="hidden lg:block" aria-label={t.nav.navigationLabel}>
+            <ul className="flex items-center gap-1 xl:gap-1.5 text-sm font-medium">
+              {DESKTOP_KEYS.map((key) => {
+                const active = isActive(key);
+                return (
+                  <li key={key}>
+                    <Link
+                      href={href(key)}
+                      aria-current={active ? "page" : undefined}
+                      className={`relative inline-flex items-center px-2.5 xl:px-3 py-2 rounded-lg whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF] ${
+                        active
+                          ? "text-white bg-white/[0.06]"
+                          : "text-[#9AA5B8] hover:text-white hover:bg-white/[0.04]"
+                      }`}
+                    >
+                      {copy.pages[key].label}
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-3 right-3 -bottom-[3px] h-[2px] rounded-full bg-gradient-to-r from-[#1677FF] to-[#5CA8FF]"
+                        />
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </nav>
 
-          {/* CTA & Actions */}
-          <div className="hidden lg:flex items-center gap-3.5 shrink-0">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             <LanguageToggle />
             <Link
-              href={resolveNavHref("#contacto")}
-              className="px-4 py-2.5 bg-[#1677FF] hover:bg-[#2B85FF] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-all shadow-lg shadow-[#1677FF]/25 hover:shadow-[#1677FF]/40 flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
+              href={href("contact")}
+              aria-current={contactActive ? "page" : undefined}
+              className="px-4 py-2.5 bg-[#1677FF] hover:bg-[#2B85FF] text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shadow-lg shadow-[#1677FF]/25 flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080B12] focus-visible:ring-[#2B85FF]"
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t.nav.startProject}</span>
             </Link>
           </div>
 
-          {/* Mobile Controls */}
-          <div className="lg:hidden flex items-center gap-2 min-[360px]:gap-3 shrink-0">
+          {/* Controles móviles */}
+          <div className="lg:hidden flex items-center gap-2 shrink-0">
             <LanguageToggle />
             <button
               ref={triggerRef}
               type="button"
               onClick={() => (isOpen ? closeMenu() : setIsOpen(true))}
-              className="p-2 text-[#AFC4E8] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF] rounded-lg border border-[#252D3A] bg-[#0D121D]/90"
+              className="inline-flex items-center justify-center w-11 h-11 text-[#AFC4E8] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF] rounded-xl border border-[#252D3A] bg-[#0D121D]/90"
               aria-expanded={isOpen}
-              aria-controls="kyvora-mobile-drawer"
-              aria-label={
-                isOpen
-                  ? language === "en"
-                    ? "Close navigation menu"
-                    : "Cerrar menú de navegación"
-                  : language === "en"
-                  ? "Open navigation menu"
-                  : "Abrir menú de navegación"
-              }
+              aria-controls="kyvora-mobile-menu"
+              aria-label={isOpen ? copy.nav.closeMenu : copy.nav.openMenu}
             >
               {isOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
             </button>
@@ -245,69 +224,118 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Menu Overlay con Framer Motion + Backdrop & Focus Trap */}
+      {/* Menú móvil: hoja a pantalla completa con accesos grandes a cada página */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            id="kyvora-mobile-drawer"
+            id="kyvora-mobile-menu"
             ref={drawerRef}
-            onClick={(e) => {
-              if (e.target === e.currentTarget) closeMenu();
-            }}
-            initial={prefersReduced ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: KYVORA_DURATION.base, ease: KYVORA_EASE.standard }}
-            className="fixed inset-0 z-50 bg-[#080B12]/98 backdrop-blur-2xl lg:hidden flex flex-col justify-between p-6 overflow-y-auto"
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: KYVORA_DURATION.fast, ease: KYVORA_EASE.standard }}
+            className="fixed inset-0 z-50 lg:hidden bg-[#080B12]/[0.985] backdrop-blur-2xl flex flex-col"
             role="dialog"
             aria-modal="true"
-            aria-label={t.nav.mobileNavTitle}
+            aria-labelledby="kyvora-mobile-menu-title"
           >
-            <div className="space-y-6">
-              <div className="flex items-center justify-between border-b border-[#252D3A] pb-4">
-                <div className="flex items-center gap-3">
-                  <KyvoraLogo variant="mark" size="sm" />
-                  <span className="text-xs font-mono uppercase tracking-widest text-[#AFC4E8]">
-                    {t.nav.mobileNavTitle}
-                  </span>
-                </div>
-                <button
-                  ref={closeDrawerBtnRef}
-                  type="button"
-                  onClick={closeMenu}
-                  aria-label={language === "en" ? "Close menu" : "Cerrar menú"}
-                  className="p-2 rounded-lg border border-[#252D3A] bg-[#0D121D] text-[#AFC4E8] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
+            <div className="flex items-center justify-between gap-3 px-4 min-[360px]:px-5 py-3.5 border-b border-[#252D3A]">
+              <div className="flex items-center gap-3">
+                <KyvoraLogo variant="mark" size="sm" />
+                <span
+                  id="kyvora-mobile-menu-title"
+                  className="text-xs font-mono uppercase tracking-[0.18em] text-[#AFC4E8]"
                 >
-                  <X className="w-5 h-5" aria-hidden="true" />
-                </button>
+                  {copy.nav.menuTitle}
+                </span>
               </div>
-
-              <nav className="flex flex-col space-y-1.5" aria-label={t.nav.mobileNavTitle}>
-                {siteConfig.navigation.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={resolveNavHref(item.href)}
-                    onClick={() => setIsOpen(false)}
-                    className="text-xl font-display font-bold tracking-tight text-white hover:text-[#2B85FF] transition-colors py-3 flex items-center justify-between border-b border-[#252D3A]/60"
-                  >
-                    <span>{navLabels[item.href] || item.label}</span>
-                    <ArrowUpRight className="w-5 h-5 text-[#9AA5B8]" aria-hidden="true" />
-                  </Link>
-                ))}
-              </nav>
+              <button
+                ref={closeDrawerBtnRef}
+                type="button"
+                onClick={() => closeMenu()}
+                aria-label={copy.nav.closeMenu}
+                className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-[#252D3A] bg-[#0D121D] text-[#AFC4E8] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
             </div>
 
-            <div className="space-y-4 pt-6 border-t border-[#252D3A]">
-              <Link
-                href={resolveNavHref("#contacto")}
-                onClick={() => setIsOpen(false)}
-                className="w-full py-4 bg-[#1677FF] hover:bg-[#2B85FF] text-white text-center text-sm font-bold uppercase tracking-widest rounded-xl transition-all shadow-lg shadow-[#1677FF]/30 flex items-center justify-center gap-2"
+            <motion.nav
+              aria-label={t.nav.mobileNavTitle}
+              className="flex-1 overflow-y-auto overscroll-contain px-4 min-[360px]:px-5 py-5"
+              initial={prefersReduced ? false : { y: 12, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: KYVORA_DURATION.base, ease: KYVORA_EASE.standard, delay: 0.04 }}
+            >
+              <ul className="grid grid-cols-2 gap-2.5">
+                {MAIN_ROUTE_KEYS.map((key) => {
+                  const Icon = NAV_ICONS[key];
+                  const active = isActive(key);
+                  const page = copy.pages[key];
+                  return (
+                    <li key={key} className={key === "contact" ? "col-span-2" : undefined}>
+                      <Link
+                        href={href(key)}
+                        onClick={() => closeMenu(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`group h-full min-h-[96px] flex flex-col justify-between gap-3 rounded-2xl border p-3.5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF] ${
+                          active
+                            ? "border-[#1677FF]/70 bg-[#1677FF]/[0.12]"
+                            : key === "contact"
+                              ? "border-[#1677FF]/40 bg-[#141B2B] hover:border-[#1677FF]/70"
+                              : "border-[#252D3A] bg-[#0D121D] hover:border-[#2B85FF]/50"
+                        }`}
+                      >
+                        <span className="flex items-center justify-between">
+                          <span
+                            className={`inline-flex items-center justify-center w-9 h-9 rounded-xl border ${
+                              active
+                                ? "border-[#1677FF]/60 bg-[#1677FF]/20 text-white"
+                                : "border-[#252D3A] bg-[#141B2B] text-[#5CA8FF]"
+                            }`}
+                          >
+                            <Icon className="w-4 h-4" aria-hidden="true" />
+                          </span>
+                          <ArrowUpRight
+                            className="w-4 h-4 text-[#9AA5B8] group-hover:text-white transition-colors"
+                            aria-hidden="true"
+                          />
+                        </span>
+                        <span className="space-y-0.5">
+                          <span className="block font-display text-[15px] font-bold text-white leading-tight">
+                            {page.label}
+                          </span>
+                          <span className="block text-[11.5px] leading-snug text-[#9AA5B8]">
+                            {page.blurb}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </motion.nav>
+
+            <div className="border-t border-[#252D3A] px-4 min-[360px]:px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 bg-[#0A0E16]">
+              <a
+                href={whatsappHref(language)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[48px] rounded-xl bg-[#1677FF] hover:bg-[#2B85FF] text-white text-sm font-bold flex items-center justify-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0E16] focus-visible:ring-[#5CA8FF]"
               >
-                <Sparkles className="w-4 h-4" aria-hidden="true" />
-                <span>{t.nav.startProject}</span>
-              </Link>
-              <div className="text-center text-xs text-[#9AA5B8] font-mono">
-                {t.nav.operatingFrom} · {siteConfig.contacts.whatsappNumber}
+                <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                <span>{copy.nav.talkOnWhatsApp}</span>
+              </a>
+              <div className="flex items-center justify-between gap-3 text-xs font-mono text-[#9AA5B8]">
+                <Link
+                  href={href("legalTerms")}
+                  onClick={() => closeMenu(false)}
+                  className="inline-flex items-center gap-1.5 min-h-[36px] hover:text-white transition-colors"
+                >
+                  <Scale className="w-3.5 h-3.5" aria-hidden="true" />
+                  {copy.nav.legalShortcut}
+                </Link>
+                <span>{t.nav.operatingFrom}</span>
               </div>
             </div>
           </motion.div>

@@ -3,6 +3,18 @@ export interface NavItem {
   href: string;
 }
 
+const WHATSAPP_PHONE = "573152011203";
+
+/** Mensaje precargado de WhatsApp en el idioma de la página desde la que se abre. */
+export const whatsappMessages = {
+  es: "Hola Kyvora, me gustaría conversar sobre un proyecto",
+  en: "Hi Kyvora, I'd like to talk about a project",
+} as const;
+
+export function whatsappHref(lang: keyof typeof whatsappMessages = "es"): string {
+  return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(whatsappMessages[lang])}`;
+}
+
 export const siteConfig = {
   name: "Kyvora",
   legalName: "Kyvora",
@@ -19,7 +31,8 @@ export const siteConfig = {
 
   contacts: {
     whatsappNumber: "+57 315 201 1203",
-    whatsappUrl: "https://wa.me/573152011203?text=Hola%20Kyvora,%20me%20gustar%C3%ADa%20conversar%20sobre%20un%20proyecto",
+    /** Enlace en español; en componentes con idioma usa `whatsappHref(language)`. */
+    whatsappUrl: whatsappHref("es"),
     email: "kyvorasas@gmail.com",
     githubUrl: "https://github.com/Kyvora-org",
     instagramHandle: "@_kyvora_",

@@ -49,11 +49,30 @@ const securityHeaders = [
   },
 ];
 
+/**
+ * Rutas legales en inglés. Antes el inglés se servía en la misma URL con `?lang=en`;
+ * ahora cada idioma tiene su propia ruta renderizada en el servidor.
+ */
+const legacyLegalEnglishRoutes: Array<[string, string]> = [
+  ["/legal/datos-personales", "/en/legal/personal-data"],
+  ["/legal/privacidad", "/en/legal/privacy"],
+  ["/legal/terminos", "/en/legal/terms"],
+  ["/legal/contratacion", "/en/legal/contracting"],
+  ["/legal/pagos-reversiones", "/en/legal/payments-reversals"],
+  ["/legal/pqrs", "/en/legal/pqrs"],
+  ["/legal/cookies", "/en/legal/cookies"],
+  ["/legal/donate", "/en/legal/contributions"],
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
+  },
+  experimental: {
+    // Dos layouts raíz (español e inglés): el 404 global no depende de ninguno de ellos.
+    globalNotFound: true,
   },
   async redirects() {
     return [
@@ -63,6 +82,25 @@ const nextConfig: NextConfig = {
         destination: "https://www.kyvora.net.co/:path*",
         permanent: true,
       },
+      // Estructura anterior de recursos en inglés
+      { source: "/recursos/en", destination: "/en/resources", permanent: true },
+      { source: "/recursos/en/:slug", destination: "/en/resources/:slug", permanent: true },
+      // Inglés anterior por parámetro de consulta
+      {
+        source: "/",
+        has: [{ type: "query", key: "lang", value: "en" }],
+        destination: "/en",
+        permanent: true,
+      },
+      ...legacyLegalEnglishRoutes.map(([source, destination]) => ({
+        source,
+        has: [{ type: "query" as const, key: "lang", value: "en" }],
+        destination,
+        permanent: true,
+      })),
+      // Prefijo explícito del idioma por defecto
+      { source: "/es", destination: "/", permanent: true },
+      { source: "/es/:path*", destination: "/:path*", permanent: true },
     ];
   },
   async headers() {

@@ -1,37 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { MessageCircle, Mail, ExternalLink, ShieldCheck } from "lucide-react";
 import { GithubIcon, InstagramIcon } from "@/components/SocialIcons";
 import KyvoraLogo from "@/components/brand/KyvoraLogo";
-import { siteConfig } from "@/config/site";
+import { siteConfig, whatsappHref } from "@/config/site";
 import { useLanguage } from "@/context/LanguageContext";
+import { LEGAL_ROUTE_KEYS, MAIN_ROUTE_KEYS } from "@/i18n/routes";
 
 export default function Footer() {
-  const { t, language } = useLanguage();
-  const pathname = usePathname();
-  const isHome = pathname === "/";
+  const { t, copy, language, href } = useLanguage();
 
-  const resolveHref = (rawHref: string) => {
-    if (rawHref === "/recursos") {
-      return language === "en" ? "/recursos/en" : "/recursos";
-    }
-    if (rawHref.startsWith("#") && !isHome) {
-      return `/${rawHref}`;
-    }
-    return rawHref;
-  };
-
-  const navLinks = [
-    { href: "#servicios", label: t.nav.services },
-    { href: "#laboratorio", label: t.nav.lab },
-    { href: "#precios", label: t.nav.pricing },
-    { href: "#proceso", label: t.nav.process },
-    { href: "/recursos", label: t.nav.resources },
-    { href: "#donate", label: t.nav.donate },
-    { href: "#contacto", label: t.nav.contact },
-  ];
+  const navLinks = MAIN_ROUTE_KEYS.map((key) => ({ href: href(key), label: copy.pages[key].label }));
+  const legalLinks = LEGAL_ROUTE_KEYS.map((key) => ({ href: href(key), label: copy.legal[key].label }));
 
   return (
     <footer className="bg-[#080B12] border-t border-[#252D3A] pt-16 pb-12 text-sm text-[#9AA5B8] font-sans">
@@ -41,9 +22,9 @@ export default function Footer() {
           {/* Brand Info (Cols 1-4) */}
           <div className="lg:col-span-4 space-y-5">
             <Link
-              href="/"
+              href={href("home")}
               className="inline-block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2B85FF]"
-              aria-label="KYVORA - Inicio"
+              aria-label={`KYVORA — ${copy.pages.home.label}`}
             >
               <KyvoraLogo variant="lockup" size="md" />
             </Link>
@@ -64,10 +45,10 @@ export default function Footer() {
             <h4 className="text-xs font-mono uppercase tracking-widest text-white font-semibold">
               {t.footer.navTitle}
             </h4>
-            <ul className="space-y-2.5 text-xs font-mono">
+            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-1 text-xs font-mono">
               {navLinks.map((item) => (
                 <li key={item.href}>
-                  <Link href={resolveHref(item.href)} className="hover:text-white transition-colors">
+                  <Link href={item.href} className="inline-block py-1 hover:text-white transition-colors">
                     {item.label}
                   </Link>
                 </li>
@@ -80,10 +61,10 @@ export default function Footer() {
             <h4 className="text-xs font-mono uppercase tracking-widest text-white font-semibold">
               {t.footer.legalTitle}
             </h4>
-            <ul className="space-y-2.5 text-xs font-mono">
-              {t.footer.legalNav.map((item) => (
+            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-1 text-xs font-mono">
+              {legalLinks.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="hover:text-[#2B85FF] transition-colors">
+                  <Link href={item.href} className="inline-block py-1 hover:text-[#2B85FF] transition-colors">
                     {item.label}
                   </Link>
                 </li>
@@ -104,18 +85,18 @@ export default function Footer() {
 
             <div className="flex flex-wrap gap-2.5">
               <a
-                href={siteConfig.contacts.whatsappUrl}
+                href={whatsappHref(language)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 rounded-lg bg-[#0D121D] border border-[#252D3A] hover:border-[#1677FF]/60 text-white transition-colors"
-                aria-label="WhatsApp oficial de KYVORA"
+                aria-label={language === "en" ? "KYVORA official WhatsApp" : "WhatsApp oficial de KYVORA"}
               >
                 <MessageCircle className="w-4 h-4 text-emerald-400" aria-hidden="true" />
               </a>
               <a
                 href={`mailto:${siteConfig.contacts.email}`}
                 className="p-2.5 rounded-lg bg-[#0D121D] border border-[#252D3A] hover:border-[#1677FF]/60 text-white transition-colors"
-                aria-label="Correo de contacto de KYVORA"
+                aria-label={language === "en" ? "KYVORA contact email" : "Correo de contacto de KYVORA"}
               >
                 <Mail className="w-4 h-4 text-[#2B85FF]" aria-hidden="true" />
               </a>
@@ -124,7 +105,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 rounded-lg bg-[#0D121D] border border-[#252D3A] hover:border-[#1677FF]/60 text-white transition-colors"
-                aria-label="GitHub oficial de KYVORA"
+                aria-label={language === "en" ? "KYVORA official GitHub" : "GitHub oficial de KYVORA"}
               >
                 <GithubIcon className="w-4 h-4" />
               </a>
@@ -133,7 +114,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2.5 rounded-lg bg-[#0D121D] border border-[#252D3A] hover:border-[#1677FF]/60 text-white transition-colors"
-                aria-label="Instagram oficial de KYVORA"
+                aria-label={language === "en" ? "KYVORA official Instagram" : "Instagram oficial de KYVORA"}
               >
                 <InstagramIcon className="w-4 h-4 text-[#AFC4E8]" />
               </a>
@@ -143,7 +124,7 @@ export default function Footer() {
             <div className="p-3.5 rounded-xl bg-[#0D121D] border border-[#252D3A] space-y-2">
               <div className="flex items-center gap-2 text-xs font-medium text-white">
                 <ShieldCheck className="w-4 h-4 text-[#2B85FF]" aria-hidden="true" />
-                <span>Superintendencia de Industria y Comercio</span>
+                <span>{language === "en" ? "Superintendence of Industry and Commerce" : "Superintendencia de Industria y Comercio"}</span>
               </div>
               <p className="text-[11px] text-[#9AA5B8] leading-tight font-light">
                 {t.footer.sicText}

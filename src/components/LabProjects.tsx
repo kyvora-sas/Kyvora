@@ -133,10 +133,16 @@ function StatusBadge({
   );
 }
 
-export default function LabProjects() {
-  const { language, t } = useLanguage();
+export default function LabProjects({
+  headingLevel = "h2",
+}: {
+  /** "h1" cuando la sección encabeza su propia página. */
+  headingLevel?: "h1" | "h2";
+} = {}) {
+  const isPageHeading = headingLevel === "h1";
+  const { language, t, href } = useLanguage();
   const isEn = language === "en";
-  const recursosHref = isEn ? "/recursos/en" : "/recursos";
+  const recursosHref = href("resources");
   const [activeProjectId, setActiveProjectId] = useState<string>("quakenet");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -200,13 +206,14 @@ export default function LabProjects() {
       <Container className="relative z-10">
         {/* Encabezado KYVORA LAB */}
         <div className="mb-12 md:mb-16 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#252D3A] pb-8">
-          <MotionReveal className="space-y-3">
+          <MotionReveal immediate={isPageHeading} className="space-y-3">
             <div className="inline-flex items-center gap-2.5 text-xs font-mono tracking-[0.18em] uppercase text-[#5CA8FF]">
               <FlaskConical className="w-4 h-4 text-[#1677FF]" aria-hidden="true" />
               <span>{t.lab.badge}</span>
             </div>
             <KineticHeadline
-              as="h2"
+              as={headingLevel}
+              immediate={isPageHeading}
               className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white"
             >
               <span id="lab-heading">{t.lab.title}</span>
@@ -356,7 +363,7 @@ export default function LabProjects() {
               {activeProject.donationTargetEligible && (
                 <div className="pt-2 border-t border-[#252D3A]">
                   <Link
-                    href="#donate"
+                    href={href("support")}
                     className="text-[11px] font-mono text-[#5CA8FF] hover:text-white transition-colors flex items-center gap-1.5"
                   >
                     <HeartHandshake className="w-3.5 h-3.5 text-[#2B85FF]" />
@@ -389,7 +396,7 @@ export default function LabProjects() {
                 <span>{t.lab.resourcesBtn}</span>
               </Link>
               <Link
-                href="#donate"
+                href={href("support")}
                 className="px-4 py-2.5 bg-[#1677FF]/15 hover:bg-[#1677FF]/25 border border-[#1677FF]/50 text-[#5CA8FF] hover:text-white rounded-xl text-xs font-mono uppercase tracking-wider transition-colors text-center"
               >
                 {t.lab.contributionBtn}

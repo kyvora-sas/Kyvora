@@ -77,7 +77,7 @@ export interface ResourceArticle {
 
 export function getResourcePath(lang: Language, slug?: string): string {
   if (lang === "en") {
-    return slug ? `/recursos/en/${slug}` : "/recursos/en";
+    return slug ? `/en/resources/${slug}` : "/en/resources";
   }
   return slug ? `/recursos/${slug}` : "/recursos";
 }

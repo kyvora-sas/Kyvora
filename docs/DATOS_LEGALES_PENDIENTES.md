@@ -1,50 +1,63 @@
-# KYVORA — Lista de Información Legal Pendiente de Completar
+# KYVORA — Estado de la Información Legal del Operador
+
+> Última revisión: 2026-12-13, contrastada con `src/config/legal.ts`, los componentes de `src/components/legal/` y el historial Git (commits `6ef5112`, `b09a93d`, `9975b10` del 2026-10-30, que cargaron los datos reales del operador).
 
 De acuerdo con las instrucciones éticas y profesionales del proyecto, **no se inventaron nombres de empresas ficticias, NITs no registrados, matrículas mercantiles falsas ni domicilios no verificados**. KYVORA está operada como actividad comercial independiente por una persona natural en Colombia.
 
-Para garantizar el cumplimiento riguroso de la legislación colombiana (Estatuto del Consumidor - Ley 1480 de 2011, Ley de Comercio Electrónico - Ley 2439 de 2024 y Ley de Datos Personales - Ley 1581 de 2012), el propietario del sitio debe suministrar los siguientes datos en el archivo centralizado `src/config/legal.ts`.
+Para el cumplimiento de la legislación colombiana (Estatuto del Consumidor - Ley 1480 de 2011, Ley de Comercio Electrónico - Ley 2439 de 2024 y Ley de Datos Personales - Ley 1581 de 2012), los datos del operador se centralizan en `src/config/legal.ts` (objeto `legalConfig.owner`).
+
+Este documento no repite los valores personales del operador: la fuente única es `src/config/legal.ts`.
 
 ---
 
 ## 1. Datos de Identificación del Operador
 
-| Dato Requerido | Valor Temporal en Código | Fundamento Legal | Dónde se Configura |
+| Dato | Estado | Fundamento Legal | Dónde se Configura |
 |---|---|---|---|
-| **Nombre Completo del Operador** | `[PENDIENTE_NOMBRE_DEL_RESPONSABLE]` | Art. 50 Ley 1480/2011 (Información al consumidor en comercio electrónico) | `src/config/legal.ts` -> `legalConfig.legalName` |
-| **Tipo y Número de Identificación** | `[PENDIENTE_NUMERO_DE_IDENTIFICACION]` | C.C. o NIT de persona natural con RUT ante la DIAN | `src/config/legal.ts` -> `legalConfig.idNumber` |
-| **Domicilio / Ciudad de Operación** | `[PENDIENTE_CIUDAD_DE_OPERACION]` | Fijación de jurisdicción legal y notificaciones en Colombia | `src/config/legal.ts` -> `legalConfig.city` |
-| **Dirección Física de Notificación** | `[PENDIENTE_DIRECCION_DE_NOTIFICACION]` | Art. 50 literal a) Ley 1480/2011 para notificaciones judiciales | `src/config/legal.ts` -> `legalConfig.physicalAddress` |
-| **Teléfono Oficial de Notificaciones** | `+57 315 201 1203` (Verificado de WhatsApp) | Canal directo de atención y PQRS | `src/config/legal.ts` -> `legalConfig.phone` |
-| **Correo Electrónico de Contacto Legal** | `kyvorasas@gmail.com` (Verificado) | Canal para recepción de PQRS y derechos de Hábeas Data | `src/config/legal.ts` -> `legalConfig.email` |
+| **Nombre completo del responsable** | Completado | Art. 50 Ley 1480/2011 | `legalConfig.owner.legalRepresentative` |
+| **Tipo y número de identificación (C.C.)** | Completado | Identificación de persona natural ante la DIAN | `legalConfig.owner.idPlaceholder` |
+| **RUT** | Completado | Registro Único Tributario | `legalConfig.owner.rutPlaceholder` |
+| **Domicilio / ciudad de operación** | Completado | Jurisdicción y notificaciones | `legalConfig.owner.cityDomicile` |
+| **Dirección física de notificación** | Completado | Art. 50 literal a) Ley 1480/2011 | `legalConfig.owner.physicalAddressPlaceholder` |
+| **Teléfono oficial** | Completado | Canal de atención y PQRS | `legalConfig.owner.phone` |
+| **Correo de contacto y legal** | Completado | Recepción de PQRS y Hábeas Data | `legalConfig.owner.contactEmail` / `legalConfig.owner.legalEmail` |
+
+**Nota técnica:** varios campos conservan el sufijo `Placeholder` en su nombre (`idPlaceholder`, `rutPlaceholder`, `physicalAddressPlaceholder`) aunque ya contienen datos reales, y el comentario de cabecera de `src/config/legal.ts` todavía menciona marcadores `[PENDIENTE_...]` que ya no existen en el código. Es solo nomenclatura; no afecta lo que se muestra al usuario.
 
 ---
 
-## 2. Decisiones Comerciales y Tributarias por Definir por el Propietario
+## 2. Datos y Decisiones Pendientes de Confirmar por el Propietario
 
-1. **Régimen Tributario del Operador**:
-   - Confirmar si la persona natural pertenece al *Régimen No Responsable de IVA* (antiguo régimen simplificado) o al *Régimen Responsable de IVA* (antiguo régimen común) ante la DIAN, para incluir la mención correspondiente en las facturas o cuentas de cobro generadas.
-2. **Registro de Matrícula Mercantil**:
-   - Si la persona natural tiene matrícula mercantil activa como comerciante o establecimiento de comercio ante la Cámara de Comercio correspondiente, suministrar el número de matrícula para incorporarlo en el pie de página y términos de contratación.
-3. **Cuenta de Acreditación de Wompi**:
-   - Completar el proceso de enrolamiento bancario en la plataforma de Wompi para asociar la cuenta de ahorros o corriente colombiana donde se recibirán los fondos recaudados tanto de los aportes voluntarios como de servicios cotizados.
+1. **Régimen tributario del operador** — *declarado en el sitio, pendiente de confirmar contra el RUT*:
+   - Las Condiciones de Contratación (`src/components/legal/ContractContent.tsx`) declaran que el operador pertenece al *Régimen No Responsable de IVA* y que cobra mediante *Cuenta de Cobro*. El propietario debe confirmar que esto coincide con la responsabilidad registrada en su RUT vigente; si cambia, hay que actualizar ese texto en ambos idiomas.
+2. **Matrícula mercantil** — *pendiente, no verificable desde el código*:
+   - El sitio no menciona ninguna matrícula mercantil. Si la persona natural tiene matrícula activa ante la Cámara de Comercio, debe suministrar el número para incorporarlo en el pie de página y en los términos de contratación. Si no la tiene, no se requiere ninguna acción.
+3. **Enrolamiento bancario en Wompi** — *pendiente, no verificable desde el código*:
+   - Completar el enrolamiento en Wompi para asociar la cuenta bancaria colombiana donde se recibirán los fondos. El código soporta el modo `production` (variable `NEXT_PUBLIC_WOMPI_ENVIRONMENT` / `WOMPI_ENVIRONMENT`), pero el estado de la cuenta y las credenciales de producción solo pueden comprobarse en el panel de Wompi y en Vercel.
 
 ---
 
-## 3. Instrucciones para Actualizar los Datos
+## 3. Cómo Actualizar los Datos
 
-Una vez el propietario cuente con los datos definitivos, únicamente debe abrir el archivo:
-`src/config/legal.ts`
+Los datos se editan únicamente en `src/config/legal.ts`, dentro de `legalConfig.owner`:
 
-Y reemplazar los marcadores:
 ```typescript
 export const legalConfig = {
-  brandName: "KYVORA",
-  legalName: "NOMBRE REAL DEL PROPIETARIO", // Reemplazar aquí
-  idType: "C.C.",                          // C.C. o NIT
-  idNumber: "XXXXXXXXX",                   // Reemplazar aquí
-  physicalAddress: "Calle XX # XX - XX",  // Reemplazar aquí
-  city: "Bogotá D.C., Colombia",           // Reemplazar aquí
-  ...
+  brandName: "Kyvora",
+  tradeName: "Kyvora Studio & Software",
+  owner: {
+    legalStatus: "Persona Natural Independiente (Colombia)",
+    legalRepresentative: "...",
+    idPlaceholder: "C.C. ...",
+    rutPlaceholder: "RUT ...",
+    cityDomicile: "...",
+    physicalAddressPlaceholder: "...",
+    contactEmail: "...",
+    legalEmail: "...",
+    phone: "...",
+  },
+  // ...
 };
 ```
-Todos los textos de las 8 páginas legales (`/legal/*`), los avisos de privacidad y los descargos se actualizarán automáticamente sin necesidad de editar páginas individuales.
+
+Las 8 páginas legales (`/legal/*`) leen estos valores desde la configuración. La única excepción conocida es el régimen tributario (punto 2.1), que está escrito directamente en `ContractContent.tsx`.

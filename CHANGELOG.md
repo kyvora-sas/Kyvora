@@ -4,6 +4,66 @@ Todas las modificaciones notables realizadas al sitio oficial de KYVORA (`kyvora
 
 ---
 
+## [Sin versión] — Cambios posteriores a 2.0.0
+
+> No se ha asignado un número de versión a estos cambios (`package.json` declara `0.1.0` y no hay etiquetas Git). Las entradas se reconstruyeron el 2026-12-13 a partir del historial Git y se agrupan por fecha de commit. Las entradas marcadas con ⚠ tienen una limitación conocida documentada en `docs/ERRORES_CONOCIDOS_Y_RIESGOS.md`.
+
+### 2026-11-18
+
+#### Añadido (Added)
+- **Fase 3A — Servicios** (`67b3651`): rediseño de `src/components/Services.tsx` como "Células Tecnológicas Activas", con fichas técnicas desplegables y acceso directo a cotización por servicio.
+- **Fase 3B — Laboratorio** (`f2c1569`): consolas interactivas por proyecto en `src/components/lab/` (`QuakeNetConsole`, `PulsoConsole`, `VoiceTranslateConsole`, `KyvoraStudioConsole`, `PulsAiConsole`) integradas en `LabProjects.tsx` mediante pestañas.
+- **Fase 3C — Proceso** (`5b3618f`): rediseño de `ProcessSection.tsx` ("El Flujo de la Intención") con visualizadores en `src/components/process/ProcessVisualizers.tsx`.
+- **i18n** (`0cbecda`): traducción completa al inglés de las secciones 3A, 3B (incluidas las consolas del laboratorio) y 3C.
+
+#### Modificado (Changed)
+- **Rendimiento** (`25c4fe4`): optimización de la hidratación y del LCP del Hero (nuevo `src/components/hero/OrganicHeroCanvas.tsx`, ajustes en `KyvoraHeroComposition`, `MotionPrimitives`, `Navbar`, `page.tsx` y `globals.css`).
+- **Dependencias** (`25c4fe4`): actualización de `next` y `eslint-config-next` de `^16.4.3` a `16.4.6`, ahora con versión fija.
+
+### 2026-11-11
+
+#### Añadido (Added)
+- **Kyvora V3** (`d144806`): evolución visual del sitio, con las nuevas secciones `ManifestoSection` y `HumanSection` y el rediseño de Hero, Navbar, Footer, Precios, Laboratorio, Aportes, Contacto y las páginas legales.
+- **Recursos bilingües**: centro editorial en `/recursos` y `/recursos/en`, con artículos generados estáticamente (`src/content/recursos/`).
+- **SEO**: imágenes Open Graph y Twitter generadas con `next/og` (`opengraph-image.tsx`, `twitter-image.tsx`), iconos (`icon.svg`, `apple-icon.png`) y sitemap ampliado con las rutas de recursos.
+- **Documentación**: `docs/BRAND_BOOK.md`, `docs/RECURSOS_EDITORIAL_GUIDE.md` y `docs/RESEND_AND_DOMAIN_CHECKLIST.md`.
+
+#### Modificado (Changed)
+- **Seguridad**: ajustes de cabeceras y Content Security Policy en `next.config.ts` y del endpoint `/api/contact`.
+
+### 2026-11-02
+
+#### Añadido (Added)
+- **Soporte bilingüe español/inglés** (`33598d0`): `LanguageContext`, `LanguageToggle` y diccionario `src/i18n/translations.ts`. ⚠ En la portada el idioma se resuelve en el cliente; ver `docs/ERRORES_CONOCIDOS_Y_RIESGOS.md` §3.1.
+- **Páginas legales bilingües** (`5b321bf`): versión en inglés de los 8 apartados legales.
+
+### 2026-10-29 a 2026-10-30
+
+#### Añadido (Added)
+- **Laboratorio**: capturas de Kyvora Studio y PulsAI y enlaces de repositorios actualizados a la organización Kyvora-org (`f66ee3b`, `27db39c`). Nuevo proyecto VoiceTranslate (`7185842`).
+
+#### Modificado (Changed)
+- **Datos legales del operador**: carga de los datos reales del responsable en `src/config/legal.ts`, que sustituyen los marcadores `[PENDIENTE_...]` (`6ef5112`, `b09a93d`, `9975b10`). Ver `docs/DATOS_LEGALES_PENDIENTES.md`.
+- **Contacto**: actualización de teléfonos y correos en `site` y `legal` (`280cff9`, `b05eb7d`); se probó un formato `mailto` múltiple y se revirtió al correo único (`d27326e`, `c9d51d6`).
+
+### 2026-10-27 a 2026-10-28 (posteriores a la publicación de 2.0.0)
+
+#### Modificado (Changed)
+- **Persistencia de aportes en PostgreSQL** (`b61b198`, `df03106`): esquema `db/schema.sql`, script `npm run db:migrate` y selección automática del almacén. En producción, sin conexión a base de datos, las operaciones se rechazan. Esto sustituye la persistencia en archivo JSON descrita en 2.0.0, que queda solo para desarrollo.
+- **Endurecimiento de pagos y rate limiting** (`61611d8`): nuevo `src/lib/rate-limiter.ts` con respaldo en PostgreSQL.
+- **Variables de entorno de Wompi** (`fd679e2`): alias alternativos aceptados para las claves.
+
+#### Corregido (Fixed)
+- Generación de la firma de integridad y validación de credenciales de Wompi (`aa3c48e`).
+- Integración sandbox segura, recuperación de estado y URL de retorno en local, producción y previsualizaciones (`9eaefd8`, `b98b0f5`, `9175135`, `828f0d2`).
+- Verificación de transacciones con error 404, corregida con un esquema PostgreSQL calificado y recuperación por referencia (`df03106`).
+- Prueba de datos históricos resiliente cuando `data/` no está versionado (`fdc17dc`).
+
+#### Pruebas
+- La suite `npm test` pasó de 12 pruebas (2.0.0) a 210 pruebas aprobadas (verificado el 2026-12-13).
+
+---
+
 ## [2.0.0] - 2026-10-27
 
 ### Resumen General
